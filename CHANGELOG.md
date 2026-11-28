@@ -67,6 +67,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.65
+
+- The download probe prints the last log lines and the leftover partial size.
+
 ## 3.9.64
 
 - A probe measures how many bytes arrive in 150 seconds, isolating download speed from install behaviour.

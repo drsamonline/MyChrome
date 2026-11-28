@@ -623,7 +623,9 @@ if ($Deep) {
                 $short = ($text -replace "`r?`n", ' | ')
                 throw "the download never started ($best bytes in 150s): $short"
             }
-            "$([math]::Round($best / 1MB, 1)) MB in ~150s = $([math]::Round($best / 1024 / 150)) KB/s"
+            $tail = (($text -split "`r?`n") | Where-Object { $_ } | Select-Object -Last 4) -join ' | '
+            $still = if (Test-Path $partial) { (Get-Item $partial).Length } else { 0 }
+            "$([math]::Round($best / 1MB, 1)) MB in ~150s = $([math]::Round($best / 1024 / 150)) KB/s | left: $still | $tail"
         } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }
