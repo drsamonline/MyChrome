@@ -204,6 +204,7 @@ How to read the columns:
 | 3.9.61 | 2026-11-29 | Regression check for the first-install folder. |
 | 3.9.62 | 2026-11-29 | End-to-end install test restored. |
 | 3.9.63 | 2026-11-29 | Full install test removed for good. |
+| 3.9.64 | 2026-11-29 | Three-minute download probe. |
 
 
 ### End-to-end launch is tested

@@ -1,8 +1,8 @@
 sha256_x64=0c0c76bf4f5384dc70787cac92f138d4e3b2c5102f1b9d4e86751e04a80dc90b
 sha256=4b088be2eb1894f072c33500b57721916e475405faf77b26c4c8ad9341834e9b
-latest=3.9.63
-url=https://github.com/drsamonline/MyChrome/releases/download/v3.9.63/MyBrowser_v3.9.63.7z
-url_x64=https://github.com/drsamonline/MyChrome/releases/download/v3.9.63/MyBrowser_v3.9.63_x64.7z
-update=1. 移除無法在 CI 完成的完整安裝測試；\n2. 3.9.63
-update_zh-TW=1. 移除無法在 CI 完成的完整安裝測試；\n2. 3.9.63
-update_en-US=1. The full install test is removed: the runner cannot finish it;\n2. 3.9.63
+latest=3.9.64
+url=https://github.com/drsamonline/MyChrome/releases/download/v3.9.64/MyBrowser_v3.9.64.7z
+url_x64=https://github.com/drsamonline/MyChrome/releases/download/v3.9.64/MyBrowser_v3.9.64_x64.7z
+update=1. 新增下載速度探測檢查；\n2. 3.9.64
+update_zh-TW=1. 新增下載速度探測檢查；\n2. 3.9.64
+update_en-US=1. A download-speed probe;\n2. 3.9.64

@@ -577,6 +577,57 @@ Check 'Every browser flag is handled by both detection passes' {
         "$($flags.Count) flags covered"
     }
 
+if ($Deep) {
+    # A probe, not a full install. It starts /update, gives it 150 seconds, and measures how
+    # many bytes arrived. That separates "the download is slow" from "the install blocks",
+    # which a thirty-minute wait could not, and it costs three minutes.
+    Check 'A download starts and makes progress' {
+        $work = Join-Path $env:TEMP ('probe-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Force -Path (Join-Path $work 'App') | Out-Null
+        New-Item -ItemType Directory -Force -Path (Join-Path $work 'Profile') | Out-Null
+        try {
+            Copy-Item (Join-Path $dist 'MyBrowser.exe') $work -Force
+            Copy-Item (Join-Path $dist 'MyBrowser.exe') (Join-Path $work 'App\chrome.exe') -Force
+            $au3 = Join-Path $root 'src\MyBrowser.au3'
+            $ver = ([regex]::Match((Get-Content $au3 -Raw), 'APPVERSION = "([\d.]+)"')).Groups[1].Value
+            $lines = @(
+                '[Settings]'
+                "AppVersion=$ver"
+                'Platform=win'
+                'BrowserType=Chrome'
+                'Channel=Stable'
+                'ChromeSource=Official'
+                'x86=0'
+                'ProxyType=DIRECT'
+                'UpdateInterval=-1'
+                'AppUpdate=0'
+                'ChromePath=.\App\chrome.exe'
+                'UserDataDir=.\Profile'
+            )
+            Set-Content (Join-Path $work 'MyBrowser.ini') ($lines -join "`r`n") -Encoding ASCII
+            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/update' -WorkingDirectory $work -PassThru
+            $partial = Join-Path $work 'App\~update\installer.exe'
+            $best = 0
+            for ($i = 0; $i -lt 30; $i++) {
+                Start-Sleep -Seconds 5
+                if (Test-Path $partial) {
+                    $size = (Get-Item $partial).Length
+                    if ($size -gt $best) { $best = $size }
+                }
+                if ($p.HasExited) { break }
+            }
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            $log = Join-Path $work 'MyBrowser.log'
+            $text = if (Test-Path $log) { Get-Content $log -Raw } else { '' }
+            if ($best -lt 1048576) {
+                $short = ($text -replace "`r?`n", ' | ')
+                throw "the download never started ($best bytes in 150s): $short"
+            }
+            "$([math]::Round($best / 1MB, 1)) MB in ~150s = $([math]::Round($best / 1024 / 150)) KB/s"
+        } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+}
+
 Check 'Launcher starts a real browser from App\' {
         # The end-to-end path: a configured ini, a real browser on disk, and the launcher
         # expected to start it. Nothing here is mocked.
