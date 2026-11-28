@@ -1,5 +1,5 @@
 {
-  "version": "3.9.64",
+  "version": "3.9.65",
   "description": "Portable browser launcher for Windows: downloads a browser, unpacks it beside the executable and runs it with its own profile.",
   "homepage": "https://github.com/drsamonline/MyChrome",
   "license": "GPL-3.0-only",
@@ -9,12 +9,12 @@
   ],
   "architecture": {
     "64bit": {
-      "url": "https://github.com/drsamonline/MyChrome/releases/download/v3.9.64/MyBrowser_v3.9.64_x64.7z",
-      "hash": "ae58d90ea6eace87eebc2614141b323e69f53efc6dac8567febf6ce3d612b585"
+      "url": "https://github.com/drsamonline/MyChrome/releases/download/v3.9.65/MyBrowser_v3.9.65_x64.7z",
+      "hash": "afa8787f45c154132fa45884739aabac2edc71199438f607f9dc74cc377f32f6"
     },
     "32bit": {
-      "url": "https://github.com/drsamonline/MyChrome/releases/download/v3.9.64/MyBrowser_v3.9.64.7z",
-      "hash": "22afd626a67b215ebdd7ce350a054ce922dd302235962a16c031f0e8f3efa1c4"
+      "url": "https://github.com/drsamonline/MyChrome/releases/download/v3.9.65/MyBrowser_v3.9.65.7z",
+      "hash": "6247dd242a4b9b240ba124d3cf714657af8ad00546288d2f46b1e0b345fe71b8"
     }
   },
   "bin": "MyBrowser.exe",
