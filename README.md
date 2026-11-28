@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.62_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.62.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.62_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.63_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.63.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.63_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.62_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.63_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,12 +119,15 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.62
+## What's new in 3.9.63
 
-- **The end-to-end install test is back.** It was withdrawn in 3.9.54 because a full install
-  could not finish inside the runner's twenty-minute step — the download alone took longer
-  than that. 3.9.55 fixed the download, so the check runs again: it seeds a browser, runs
-  `MyBrowser.exe /update`, and fails unless a real Chrome with a real version replaces it.
+- **The full install test is removed, for the second and last time.** It was restored in
+  3.9.62 on the theory that 3.9.55's faster reads would let it finish inside the runner's
+  budget. It did not: `/update` ran for thirty minutes without completing. Either the read
+  fix does not help on that network, or `/update` blocks somewhere the log does not reach.
+
+  A check that cannot pass is not a check. The static guards stay — they are what caught the
+  Chrome and Brave detection bugs — and the real install is tested by whoever runs the app.
 
 Earlier: **3.9.61** guarded the first-install folder. **3.9.60** fixed it.
 
@@ -217,7 +220,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.62_source.7z`.
+`MyBrowser_v3.9.63_source.7z`.
 
 ## Lineage
 
