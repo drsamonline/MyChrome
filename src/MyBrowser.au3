@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.71"
+Global Const $APPVERSION = "3.9.72"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5111,14 +5111,15 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	If FileExists ( $TEMPDIR & "\Chrome-bin\" ) Then
 		$CHROMEEXE = "chrome.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		_LOG ( "install: relative path done" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf FileExists ( $TEMPDIR & "\chrome.exe" ) Then
 		; A flat ZIP - Supermium and some forks unpack the browser at the root.
 		$LATEST = FileGetVersion ( $TEMPDIR & "\chrome.exe" )
 		$CHROMEEXE = "chrome.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" ) <> "" Then
 		_LOG ( "extracted layout: " & _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" ) )
 		; Chrome for Testing (chrome-win64 / chrome-win32) and Chromium snapshots
@@ -5138,33 +5139,34 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		$CHROMEEXE = "chrome.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 		_LOG ( "install: after ini writes" )
+		_LOG ( "install: computing relative path" )
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf FileExists ( $TEMPDIR & "\brave.exe" ) Then
 		$ISBRAVEZIP = 1
 		$LATEST = FileGetVersion ( $TEMPDIR & "\brave.exe" )
-		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Brave" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Brave" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Brave" )
 		If $CHANNEL = "Release" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Nightly" Then
-			GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , $CHANNEL )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , $CHANNEL )
 		Else
-			GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , "Release" )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , "Release" )
 			IniWrite ( $INIFILE , "Settings" , "Channel" , "Release" )
 		EndIf
-		GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-		GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
 		$CHROMEEXE = "brave.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\brave.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf FileExists ( $TEMPDIR & "\chrome.7z" ) Then
 		$CHROMEEXE = "chrome.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 		RunWait ( $TEMPDIR & "\7z.exe x """ & $TEMPDIR & "\chrome.7z"" -y" , $TEMPDIR , @SW_HIDE )
 		If FileExists ( $TEMPDIR & "\Chrome-bin\safemode.bat" ) Then
 			$ISCENT = 1
@@ -5173,24 +5175,24 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		$ISEDGE = 1
 		$CHROMEEXE = "msedge.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 		RunWait ( $TEMPDIR & "\7z.exe x """ & $TEMPDIR & "\MSEDGE.7z"" -y" , $TEMPDIR , @SW_HIDE )
 	ElseIf FileExists ( $TEMPDIR & "\vivaldi.7z" ) Then
 		$ISVIVALDI = 1
 		$CHROMEEXE = "vivaldi.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 		RunWait ( $TEMPDIR & "\7z.exe x """ & $TEMPDIR & "\vivaldi.7z"" -y" , $TEMPDIR , @SW_HIDE )
 	ElseIf FileExists ( $TEMPDIR & "\core\" ) Then
 		$ISFIREFOX = 1
 		$CHROMEEXE = "firefox.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf FileExists ( $TEMPDIR & "\safemode.bat" ) Then
 		$ISCENTPRO = 1
 		$CHROMEEXE = "chrome.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	Else
 		MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" ) , 0 , $HSETTINGS )
 		DirRemove ( $TEMPDIR , 1 )
@@ -5214,23 +5216,23 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
-		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Edge" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Edge" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Edge" )
 		If $CHANNEL = "Stable" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Canary" Then
-			GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , $CHANNEL )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , $CHANNEL )
 		Else
-			GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , "Stable" )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , "Stable" )
 			IniWrite ( $INIFILE , "Settings" , "Channel" , "Stable" )
 		EndIf
-		GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-		GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
 		$CHROMEEXE = "msedge.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\msedge.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISBRAVEZIP = 1 Then
 		; Brave ships a ZIP with brave.exe at the root. Same shape of bug as Chrome:
 		; pass 1 found it, pass 2 had no branch and fell through to "not compatible".
@@ -5246,74 +5248,74 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		$LATEST = $LATESTCHROMEVER
 	ElseIf $ISFIREFOX = 1 Then
 		$LATEST = FileGetVersion ( $TEMPDIR & "\core\firefox.exe" )
-		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Firefox" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Firefox" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Firefox" )
 		If $CHANNEL = "Release" Or $CHANNEL = "Esr" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Nightly" Then
-			GUICtrlSetData ( $HCHANNEL , "|Release|Esr|Beta|Dev|Nightly" , $CHANNEL )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Release|Esr|Beta|Dev|Nightly" , $CHANNEL )
 		Else
-			GUICtrlSetData ( $HCHANNEL , "|Release|Esr|Beta|Dev|Nightly" , "Release" )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Release|Esr|Beta|Dev|Nightly" , "Release" )
 			IniWrite ( $INIFILE , "Settings" , "Channel" , "Release" )
 		EndIf
-		GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
-		GUICtrlSetState ( $HX86 , $GUI_ENABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
 		$CHROMEEXE = "firefox.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\firefox.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "" )
-		GUICtrlSetData ( $HPARAMS , "" )
-		GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
 		IniWrite ( $INIFILE , "Settings" , "GreenChromeAuto" , 0 )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISCENT = 1 Then
 		$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" )
-		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Cent" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Cent" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Cent" )
-		GUICtrlSetData ( $HCHANNEL , "" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "" )
 		IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-		GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
-		GUICtrlSetState ( $HX86 , $GUI_DISABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_DISABLE )
 		$CHROMEEXE = "chrome.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "" )
-		GUICtrlSetData ( $HPARAMS , "" )
-		GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
 		IniWrite ( $INIFILE , "Settings" , "GreenChromeAuto" , 0 )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISCENTPRO = 1 Then
 		$LATEST = FileGetVersion ( $TEMPDIR & "\chrome.exe" )
-		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Cent" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Cent" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Cent" )
-		GUICtrlSetData ( $HCHANNEL , "" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "" )
 		IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-		GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
-		GUICtrlSetState ( $HX86 , $GUI_DISABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_DISABLE )
 		$CHROMEEXE = "chrome.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "" )
-		GUICtrlSetData ( $HPARAMS , "" )
-		GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
 		IniWrite ( $INIFILE , "Settings" , "GreenChromeAuto" , 0 )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISVIVALDI = 1 Then
 		$LATEST = FileGetVersion ( $TEMPDIR & "\Vivaldi-bin\vivaldi.exe" )
-		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Vivaldi" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Vivaldi" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Vivaldi" )
-		GUICtrlSetData ( $HCHANNEL , "" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "" )
 		IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-		GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
-		GUICtrlSetState ( $HX86 , $GUI_DISABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_DISABLE )
 		$CHROMEEXE = "vivaldi.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\vivaldi.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	Else
 		If FileExists ( $TEMPDIR & "\Chrome-bin\chrome.exe" ) Then
 			$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" )
@@ -5338,18 +5340,18 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 				IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
 				GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
 			EndIf
-			GUICtrlSetState ( $HX86 , $GUI_ENABLE )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
 			$CHROMEEXE = "chrome.exe"
 			$CHROMEPATH = ".\App\" & $CHROMEEXE
-			GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 			IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
-			GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 			IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-			GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCESYS & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCESYS & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 		ElseIf FileExists ( $TEMPDIR & "\Chrome-bin\brave.exe" ) Then
 			$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\brave.exe" )
 			$ISBRAVE = 1
-			GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Brave" )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Brave" )
 			IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Brave" )
 			If $CHANNEL = "Release" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Nightly" Then
 				GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , $CHANNEL )
@@ -5357,15 +5359,15 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 				GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , "Release" )
 				IniWrite ( $INIFILE , "Settings" , "Channel" , "Release" )
 			EndIf
-			GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-			GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
 			$CHROMEEXE = "brave.exe"
 			IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\brave.exe" )
 			IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-			GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 			$CHROMEPATH = ".\App\" & $CHROMEEXE
-			GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-			GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 		Else
 			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" ) , 0 , $HSETTINGS )
 			DirRemove ( $TEMPDIR , 1 )
