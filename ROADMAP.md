@@ -221,6 +221,7 @@ How to read the columns:
 | 3.9.78 | 2026-11-30 | Checkpoint at the detection-chain boundary. |
 | 3.9.79 | 2026-11-30 | Runtime errors to stderr, not a modal box. |
 | 3.9.80 | 2026-11-30 | CI probe unblocked. |
+| 3.9.81 | 2026-11-30 | All staging moves checked. |
 
 
 ### End-to-end launch is tested

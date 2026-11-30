@@ -535,6 +535,18 @@ if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
         }
     }
 
+Check 'Every staging move is checked and logged' {
+        # The audit's finding: seven DirMove calls into ~updated discarded their result, so
+        # a failed move meant nothing was installed and nothing was said.
+        $au3 = Join-Path $root 'src\MyBrowser.au3'
+        $text = Get-Content $au3 -Raw
+        $bare = [regex]::Matches($text, '(?m)^\s*DirMove \( \$TEMPDIR[^\r\n]*, 1 \)\s*$')
+        if ($bare.Count -gt 0) { throw "$($bare.Count) staging move(s) still discard their result" }
+        $checked = ([regex]::Matches($text, 'If Not DirMove \( \$TEMPDIR')).Count
+        if ($checked -lt 7) { throw "expected 7 checked staging moves, found $checked" }
+        "$checked staging moves checked"
+    }
+
 Check 'The install creates the browser folder before moving into it' {
         # The bug this guards: DirMove into <browser>\~updated fails when <browser>
         # does not exist, which is every fresh install. It failed silently for months.

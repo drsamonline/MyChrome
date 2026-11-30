@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.80"
+Global Const $APPVERSION = "3.9.81"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5415,7 +5415,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		Else
 			$BROWSERTYPE = "Edge"
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	ElseIf $ISVIVALDI = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Vivaldi-bin\vivaldi.exe" ) Then
@@ -5426,7 +5427,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			$BROWSERTYPE = "Vivaldi"
 			FileMove ( $TEMPDIR & "\Vivaldi-bin\*.*" , $TEMPDIR & "\Vivaldi-bin\" & $LATEST & "\" , 9 )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\Vivaldi-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\Vivaldi-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	ElseIf $ISFIREFOX = 1 Then
 		If Not FileExists ( $TEMPDIR & "\core\firefox.exe" ) Then
@@ -5436,7 +5438,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		Else
 			$BROWSERTYPE = "Firefox"
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\core\" , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\core\" , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	ElseIf $ISCENT = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\safemode.bat" ) Then
@@ -5447,7 +5450,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			$BROWSERTYPE = "Cent"
 			FileMove ( $TEMPDIR & "\Chrome-bin\*.*" , $TEMPDIR & "\Chrome-bin\" & $LATEST & "\" , 9 )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	ElseIf $ISCENTPRO = 1 Then
 		If Not FileExists ( $TEMPDIR & "\safemode.bat" ) Then
@@ -5458,7 +5462,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			$BROWSERTYPE = "Cent"
 			FileMove ( $TEMPDIR & "\*.*" , $TEMPDIR & "\" & $LATEST & "\" , 9 )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	ElseIf $ISBRAVEZIP = 1 Then
 		$BROWSERTYPE = "Brave"
@@ -5474,7 +5479,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			$BROWSERTYPE = "Brave"
 			FileMove ( $TEMPDIR & "\Chrome-bin\*.*" , $TEMPDIR & "\Chrome-bin\" & $LATEST & "\" , 9 )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	ElseIf _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" ) <> "" Then
 		$CFTDIR = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
@@ -5504,7 +5510,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			EndIf
 			FileMove ( $TEMPDIR & "\Chrome-bin\*.*" , $TEMPDIR & "\Chrome-bin\" & $LATEST & "\" , 9 )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
-			DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
+			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
+				_LOG ( "staging move failed: " & $TEMPDIR )
 		EndIf
 	EndIf
 	$ISCHROME = 0
