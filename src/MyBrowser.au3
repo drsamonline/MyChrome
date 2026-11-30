@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.75"
+Global Const $APPVERSION = "3.9.76"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5030,6 +5030,13 @@ Func CREATETHREAD ( $URL , $HHTTPOPEN , $RANGE = "" )
 	Dim $AHANDLE [ 2 ] = [ $HHTTPREQUEST , $HHTTPREQUEST ]
 	Return SetError ( 0 , 0 , $AHANDLE )
 EndFunc
+Func _INSTALLFAIL ( $SMSG )
+	; A message box in CLI mode blocks for ever: nobody is there to click OK. That is what
+	; hung the headless install. Log always, show a box only when there is a window.
+	_LOG ( "install failed: " & $SMSG )
+	If IsHWnd ( $HSETTINGS ) Then MsgBox ( 64 , "MyBrowser" , $SMSG , 0 , $HSETTINGS )
+EndFunc
+
 Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	$CHANNEL = GUICtrlRead ( $HCHANNEL )
 	$BROWSERTYPE = GUICtrlRead ( $HBROWSERTYPE )
@@ -5195,7 +5202,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	Else
-		MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" ) , 0 , $HSETTINGS )
+		_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" )  )
 		DirRemove ( $TEMPDIR , 1 )
 		Return SetError ( 1 , 0 , 0 )
 	EndIf
@@ -5213,7 +5220,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		WEnd
 		FileClose ( $SEARCH )
 		If $LATEST = "" Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
@@ -5370,7 +5377,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 		Else
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
@@ -5395,7 +5402,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	_LOG ( "install: detection pass 1 done" )
 	If $ISEDGE = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\" & $LATEST & "\msedge.exe" ) Or Not FileExists ( $TEMPDIR & "\Chrome-bin\" & $LATEST & "\msedge.dll" ) Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractEdgeFailed" , "提取 MicroSoft Edge 程序文件失败！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractEdgeFailed" , "提取 MicroSoft Edge 程序文件失败！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5405,7 +5412,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISVIVALDI = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Vivaldi-bin\vivaldi.exe" ) Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractVivaldiFailed" , "提取 Vivaldi 程序文件失败！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractVivaldiFailed" , "提取 Vivaldi 程序文件失败！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5416,7 +5423,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISFIREFOX = 1 Then
 		If Not FileExists ( $TEMPDIR & "\core\firefox.exe" ) Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractFirefoxFailed" , "提取 Firefox 程序文件失败！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractFirefoxFailed" , "提取 Firefox 程序文件失败！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5426,7 +5433,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISCENT = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\safemode.bat" ) Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractCentFailed" , "提取 Cent 程序文件失败！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractCentFailed" , "提取 Cent 程序文件失败！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5437,7 +5444,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISCENTPRO = 1 Then
 		If Not FileExists ( $TEMPDIR & "\safemode.bat" ) Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractCentFailed" , "提取 Cent 程序文件失败！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractCentFailed" , "提取 Cent 程序文件失败！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5453,7 +5460,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		_MOVETEMPCONTENTS ( $TEMPDIR , $CHROMEDIR & "\~updated" )
 	ElseIf $ISBRAVE = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\brave.exe" ) Then
-			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractBraveFailed" , "提取 Brave 程序文件失败！" ) , 0 , $HSETTINGS )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractBraveFailed" , "提取 Brave 程序文件失败！" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5476,9 +5483,9 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	Else
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\chrome.exe" ) Then
 			If $ISCHROME = 1 Then
-				MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractChromeFailed" , "提取 Google Chrome 程序文件失败！" ) , 0 , $HSETTINGS )
+				_INSTALLFAIL ( LANG ( "Update" , "ExtractChromeFailed" , "提取 Google Chrome 程序文件失败！" )  )
 			ElseIf $ISCHROMIUM = 1 Then
-				MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractChromiumFailed" , "提取 Chromium 程序文件失败！" ) , 0 , $HSETTINGS )
+				_INSTALLFAIL ( LANG ( "Update" , "ExtractChromiumFailed" , "提取 Chromium 程序文件失败！" )  )
 			EndIf
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )

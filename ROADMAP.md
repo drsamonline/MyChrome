@@ -216,6 +216,7 @@ How to read the columns:
 | 3.9.73 | 2026-11-30 | RELATIVEPATH bounded. |
 | 3.9.74 | 2026-11-30 | RELATIVEPATH capped, behaviour unchanged. |
 | 3.9.75 | 2026-11-30 | Checkpoints placed in the running branch. |
+| 3.9.76 | 2026-11-30 | No blocking message boxes in CLI mode. |
 
 
 ### End-to-end launch is tested

@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.76
+
+- Install failures log and return instead of waiting on a message box in CLI mode.
+
 ## 3.9.75
 
 - The install checkpoints sit inside the branch that actually runs, not an earlier one.

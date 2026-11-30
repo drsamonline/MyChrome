@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.75_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.75.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.75_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.76_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.76.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.76_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.75_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.76_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,13 +119,15 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.74
+## What's new in 3.9.76
 
-- **`RELATIVEPATH` keeps its algorithm and gains a cap.** The previous release replaced the
-  function outright, which changed how paths resolve; this keeps the original logic and only
-  stops the loop after 64 iterations. The install froze because that loop never returned.
+- **A failed install no longer blocks on a message box nobody can click.** Every install
+  error went through `MsgBox`, which waits for a click for ever. Headless, that is a hang;
+  the eleven calls in the install path now log, and show a box only when there is a window.
 
-Earlier: **3.9.73** replaced the function and changed behaviour. **3.9.72** guarded the GUI calls.
+  That is what the thirty-minute CI timeouts were: an invisible dialog.
+
+Earlier: **3.9.75** put the checkpoints in the branch that runs. **3.9.74** capped the path loop.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -216,7 +218,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.75_source.7z`.
+`MyBrowser_v3.9.76_source.7z`.
 
 ## Lineage
 
