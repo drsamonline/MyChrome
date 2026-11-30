@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.76"
+Global Const $APPVERSION = "3.9.77"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -3859,7 +3859,13 @@ Func _LOG ( $SMSG )
 		If FileGetSize ( $SLOGFILE ) > 262144 Then FileDelete ( $SLOGFILE )
 	EndIf
 	Local $H = FileOpen ( $SLOGFILE , 1 )
-	If $H = - 1 Then Return 0
+	If $H = - 1 Then
+		; If the log cannot be opened the story stops without saying so. Fall back to a
+		; second file rather than losing the next line.
+		$SLOGFILE = @ScriptDir & "\MyBrowser.2.log"
+		$H = FileOpen ( $SLOGFILE , 1 )
+		If $H = - 1 Then Return 0
+	EndIf
 	FileWriteLine ( $H , @YEAR & "-" & @MON & "-" & @MDAY & " " & @HOUR & ":" & @MIN & ":" & @SEC & "  " & $SMSG )
 	FileClose ( $H )
 	Return 1
