@@ -207,6 +207,7 @@ How to read the columns:
 | 3.9.64 | 2026-11-29 | Three-minute download probe. |
 | 3.9.65 | 2026-11-29 | Probe reports the log tail. |
 | 3.9.66 | 2026-11-30 | Runtime declaration error fixed. |
+| 3.9.67 | 2026-11-30 | Install stage checkpoints. |
 
 
 ### End-to-end launch is tested

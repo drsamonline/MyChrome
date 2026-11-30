@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.66"
+Global Const $APPVERSION = "3.9.67"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5377,10 +5377,12 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		WEnd
 		FileClose ( $SEARCH )
 	EndIf
+	_LOG ( "install: detection pass 2 done, staging" )
 	; A first install has no browser folder yet. Every branch below moves into
 	; <browser>\~updated, and DirMove fails when the parent does not exist - which is
 	; exactly the fresh-folder case, and it used to fail silently.
 	If Not FileExists ( $CHROMEDIR ) Then DirCreate ( $CHROMEDIR )
+	_LOG ( "install: detection pass 1 done" )
 	If $ISEDGE = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\" & $LATEST & "\msedge.exe" ) Or Not FileExists ( $TEMPDIR & "\Chrome-bin\" & $LATEST & "\msedge.dll" ) Then
 			MsgBox ( 64 , "MyBrowser" , LANG ( "Update" , "ExtractEdgeFailed" , "提取 MicroSoft Edge 程序文件失败！" ) , 0 , $HSETTINGS )
@@ -5525,6 +5527,7 @@ Func APPLYUPDATE ( )
 	ElseIf @TrayIconVisible Then
 		TrayTip ( "MyBrowser" , $LANGAPPLYUPDATE & " ..." , 5 , 1 )
 	EndIf
+	_LOG ( "install: staged, applying the swap" )
 	; B1/B2: three renames instead of a copy over the live folder. Each step is
 	; reversible, and the working build is not destroyed until the new one lands.
 	Local $SNEWDIR = $CHROMEDIR & ".new"
