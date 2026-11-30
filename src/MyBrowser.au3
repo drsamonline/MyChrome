@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.67"
+Global Const $APPVERSION = "3.9.68"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5039,6 +5039,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	; Declared once, here: a Local inside a loop body is what raised
 	; "Variable used without being declared" at runtime.
 	Local $IEXTRACT = 0 , $ALOGH = - 1 , $SENTRIES = "" , $SENTRY = "" , $SATTRIB = "" , $SDET = ""
+	Local $ZD = "" , $ZCO = "" , $COMPANY = "" , $DESCRIPTION = "" , $CFTDIR = ""
+	Local $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1 , $SACTUALHASH = ""
 	If Not FileExists ( $TEMPDIR ) Then DirCreate ( $TEMPDIR )
 	If $CHROMEINSTALLER = "" Then $CHROMEINSTALLER = $TEMPDIR & "\installer.exe"
 	$LANGEXTRACTINGCHROME = LANG ( "Update" , "ExtractingChrome" , "正在提取程序文件" )
@@ -5067,7 +5069,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	; a mismatch is logged, not enforced, because a bad parse must never block an update.
 	Local $SEXPECTHASH = IniRead ( $INIFILE , "Cache" , "PackageHash" , "" )
 	If $SEXPECTHASH <> "" And FileExists ( $CHROMEINSTALLER ) Then
-		Local $SACTUALHASH = _SHA256FILE ( $CHROMEINSTALLER )
+		$SACTUALHASH = _SHA256FILE ( $CHROMEINSTALLER )
 		If $SACTUALHASH <> "" Then
 			If $SACTUALHASH <> $SEXPECTHASH Then
 				_LOG ( "hash mismatch: vendor " & $SEXPECTHASH & ", downloaded " & $SACTUALHASH )
@@ -5121,9 +5123,9 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		_LOG ( "extracted layout: " & _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" ) )
 		; Chrome for Testing (chrome-win64 / chrome-win32) and Chromium snapshots
 		; (chrome-win) both ship a plain ZIP with the browser in one subfolder.
-		Local $ZD = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
+		$ZD = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
 		$LATEST = FileGetVersion ( $TEMPDIR & "\" & $ZD & "\chrome.exe" )
-		Local $ZCO = FileGetVersion ( $TEMPDIR & "\" & $ZD & "\chrome.exe" , "CompanyName" )
+		$ZCO = FileGetVersion ( $TEMPDIR & "\" & $ZD & "\chrome.exe" , "CompanyName" )
 		If StringInStr ( $ZCO , "Chromium" , 2 ) Then
 			$ISCHROMIUM = 1
 		Else
@@ -5309,8 +5311,8 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	Else
 		If FileExists ( $TEMPDIR & "\Chrome-bin\chrome.exe" ) Then
 			$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" )
-			Local $COMPANY = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" , "CompanyName" )
-			Local $DESCRIPTION = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" , "FileDescription" )
+			$COMPANY = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" , "CompanyName" )
+			$DESCRIPTION = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" , "FileDescription" )
 			If StringInStr ( $COMPANY , "Google" , 2 ) Or StringInStr ( $DESCRIPTION , "Google" , 2 ) Then
 				$ISCHROME = 1
 				GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Chrome" )
@@ -5365,8 +5367,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	EndIf
 	If Not $LATEST Then
-		Local $FILE
-		Local $SEARCH = FileFindFirstFile ( "*.*" )
+		$SEARCH = FileFindFirstFile ( "*.*" )
 		While 1
 			$FILE = FileFindNextFile ( $SEARCH )
 			If @error Then ExitLoop
@@ -5453,7 +5454,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 )
 		EndIf
 	ElseIf _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" ) <> "" Then
-		Local $CFTDIR = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
+		$CFTDIR = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
 		If $ISCHROMIUM = 1 Then
 			$BROWSERTYPE = "Chromium"
 		Else
@@ -5495,7 +5496,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	; A3: the vendor feed can serve a stale or wrong package. Compare and log,
 	; but do not block - a mismatch is worth knowing about, not worth bricking on.
 	If FileExists ( $CHROMEDIR & "\~updated\" & $CHROMEEXE ) Then
-		Local $SUNPACKED = FileGetVersion ( $CHROMEDIR & "\~updated\" & $CHROMEEXE )
+		$SUNPACKED = FileGetVersion ( $CHROMEDIR & "\~updated\" & $CHROMEEXE )
 		If $SUNPACKED <> "" And $LATESTCHROMEVER <> "" And $SUNPACKED <> $LATESTCHROMEVER Then
 			_LOG ( "version mismatch: requested " & $LATESTCHROMEVER & ", unpacked " & $SUNPACKED )
 		Else

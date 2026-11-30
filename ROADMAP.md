@@ -208,6 +208,7 @@ How to read the columns:
 | 3.9.65 | 2026-11-29 | Probe reports the log tail. |
 | 3.9.66 | 2026-11-30 | Runtime declaration error fixed. |
 | 3.9.67 | 2026-11-30 | Install stage checkpoints. |
+| 3.9.68 | 2026-11-30 | All install declarations hoisted. |
 
 
 ### End-to-end launch is tested

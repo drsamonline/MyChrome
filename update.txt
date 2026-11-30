@@ -1,8 +1,8 @@
 sha256_x64=3dcc12b38f94a369f1567360f651ca99d43e54a523355ccc3337af68c8dc2d81
 sha256=69e34b49298faf20c59315b50c77860c8d49dba05fd4784359a38e3416190c49
-latest=3.9.67
-url=https://github.com/drsamonline/MyChrome/releases/download/v3.9.67/MyBrowser_v3.9.67z
-url_x64=https://github.com/drsamonline/MyChrome/releases/download/v3.9.67/MyBrowser_v3.9.67_x64.7z
+latest=3.9.68
+url=https://github.com/drsamonline/MyChrome/releases/download/v3.9.68/MyBrowser_v3.9.68z
+url_x64=https://github.com/drsamonline/MyChrome/releases/download/v3.9.68/MyBrowser_v3.9.68_x64.7z
 update=1. 新增下載速度探測檢查；\n2. 3.9.64
 update_zh-TW=1. 新增下載速度探測檢查；\n2. 3.9.64
 update_en-US=1. A download-speed probe;\n2. 3.9.64
