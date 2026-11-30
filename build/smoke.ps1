@@ -605,8 +605,10 @@ if ($Deep) {
                 'UserDataDir=.\Profile'
             )
             Set-Content (Join-Path $work 'MyBrowser.ini') ($lines -join "`r`n") -Encoding ASCII
+            # No stderr redirect: Start-Process holds the handle until the child exits, and
+            # that blocked the probe itself. /ErrorStdOut still makes a runtime error exit.
             $errFile = Join-Path $work 'stderr.txt'
-            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/update' -WorkingDirectory $work -PassThru -RedirectStandardError $errFile
+            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/update' -WorkingDirectory $work -PassThru
             $partial = Join-Path $work 'App\~update\installer.exe'
             $best = 0
             for ($i = 0; $i -lt 30; $i++) {
