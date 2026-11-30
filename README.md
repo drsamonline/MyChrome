@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.68_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.68.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.68_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.69_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.69.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.69_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.68_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.69_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,14 +119,15 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.68
+## What's new in 3.9.69
 
-- **Every variable in the install path is declared once, at the top of its function.** The
-  crash report — *"Line 6647: Variable used without being declared"* — pointed at the branch
-  that reads the browser's version, and the CI probe stalled at exactly that line. Nine
-  `Local` statements inside branches and loops are now plain assignments.
+- **The install no longer opens the freshly extracted 200 MB executable to read its
+  version.** That call blocked for minutes on a machine with antivirus, which scans a new
+  executable on first access — the stall the CI probe kept landing on. The version is
+  already known from the vendor feed, and the post-apply check confirms what actually
+  landed.
 
-Earlier: **3.9.67** added stage checkpoints that found this. **3.9.66** hoisted the first batch.
+Earlier: **3.9.68** hoisted the declarations. **3.9.67** added the checkpoints that found this.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -217,7 +218,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.68_source.7z`.
+`MyBrowser_v3.9.69_source.7z`.
 
 ## Lineage
 

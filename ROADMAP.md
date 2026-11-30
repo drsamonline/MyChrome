@@ -209,6 +209,7 @@ How to read the columns:
 | 3.9.66 | 2026-11-30 | Runtime declaration error fixed. |
 | 3.9.67 | 2026-11-30 | Install stage checkpoints. |
 | 3.9.68 | 2026-11-30 | All install declarations hoisted. |
+| 3.9.69 | 2026-11-30 | No version read on the fresh executable. |
 
 
 ### End-to-end launch is tested

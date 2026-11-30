@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.68"
+Global Const $APPVERSION = "3.9.69"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5124,9 +5124,11 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		; Chrome for Testing (chrome-win64 / chrome-win32) and Chromium snapshots
 		; (chrome-win) both ship a plain ZIP with the browser in one subfolder.
 		$ZD = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
-		$LATEST = FileGetVersion ( $TEMPDIR & "\" & $ZD & "\chrome.exe" )
-		$ZCO = FileGetVersion ( $TEMPDIR & "\" & $ZD & "\chrome.exe" , "CompanyName" )
-		If StringInStr ( $ZCO , "Chromium" , 2 ) Then
+		; The version is already known from the feed. Reading it back means opening a
+		; 200 MB freshly written executable, which antivirus scans on first access - it
+		; blocked for minutes here. The post-apply check confirms it later.
+		$LATEST = $LATESTCHROMEVER
+		If $BROWSERTYPE = "Chromium" Then
 			$ISCHROMIUM = 1
 		Else
 			$ISCHROME = 1
