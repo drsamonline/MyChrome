@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.77"
+Global Const $APPVERSION = "3.9.78"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5212,6 +5212,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		DirRemove ( $TEMPDIR , 1 )
 		Return SetError ( 1 , 0 , 0 )
 	EndIf
+	_LOG ( "install: pass 1 chain closed" )
 	If $ISEDGE = 1 Then
 		$LATEST = ""
 		$SEARCH = FileFindFirstFile ( $TEMPDIR & "\Chrome-bin\" & "/*.*" )
