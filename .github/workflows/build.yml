@@ -6,6 +6,12 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+
+# One build at a time: a new run cancels any older one. Without this, a hung run
+# holds every runner and nothing else can start.
+concurrency:
+  group: mybrowser-build
+  cancel-in-progress: true
 permissions:
   contents: write
   id-token: write

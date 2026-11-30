@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.83_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.83.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.83_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.84_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.84.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.84_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.83_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.84_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,16 +119,16 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.83
+## What's new in 3.9.84
 
-Everything from the AutoIt audit, and one correction:
+- **One build at a time.** A `concurrency` group cancels any older run, so a hung build can no
+  longer hold every runner and block the next release. Four stuck runs did exactly that today.
 
-- **All seven staging moves check their result** and log `staging move failed`.
-- **Install failures log** instead of waiting on a message box that nobody can click.
-- **`RELATIVEPATH` is bounded**, so it cannot loop for ever.
-- **The log falls back** to `MyBrowser.2.log` if the primary cannot be opened.
-- **Correction:** `/ErrorStdOut` was added in 3.9.79 and removed here. It makes Aut2Exe block
-  on a console that does not exist, which is why 3.9.79–82 produced no releases at all.
+- **The audit fixes, finally shipped:** all seven staging moves check their result and log
+  `staging move failed`; install failures log instead of waiting on a message box; `RELATIVEPATH`
+  is bounded; the log falls back to `MyBrowser.2.log`.
+
+- **`/ErrorStdOut` stays out.** It hung Aut2Exe, which is why 3.9.79–82 never produced a release.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -219,7 +219,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.83_source.7z`.
+`MyBrowser_v3.9.84_source.7z`.
 
 ## Lineage
 
