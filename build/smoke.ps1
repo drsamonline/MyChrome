@@ -605,7 +605,8 @@ if ($Deep) {
                 'UserDataDir=.\Profile'
             )
             Set-Content (Join-Path $work 'MyBrowser.ini') ($lines -join "`r`n") -Encoding ASCII
-            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/update' -WorkingDirectory $work -PassThru
+            $errFile = Join-Path $work 'stderr.txt'
+            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/update' -WorkingDirectory $work -PassThru -RedirectStandardError $errFile
             $partial = Join-Path $work 'App\~update\installer.exe'
             $best = 0
             for ($i = 0; $i -lt 30; $i++) {
@@ -617,6 +618,9 @@ if ($Deep) {
                 if ($p.HasExited) { break }
             }
             if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            # With /ErrorStdOut a runtime error lands here instead of in a modal box.
+            $errText = ''
+            if (Test-Path $errFile) { $errText = (Get-Content $errFile -Raw) }
             $log = Join-Path $work 'MyBrowser.log'
             $text = if (Test-Path $log) { Get-Content $log -Raw } else { '' }
             if ($best -lt 1048576) {
@@ -625,7 +629,8 @@ if ($Deep) {
             }
             $tail = (($text -split "`r?`n") | Where-Object { $_ } | Select-Object -Last 4) -join ' | '
             $still = if (Test-Path $partial) { (Get-Item $partial).Length } else { 0 }
-            "$([math]::Round($best / 1MB, 1)) MB in ~150s = $([math]::Round($best / 1024 / 150)) KB/s | left: $still | $tail"
+            $errShort = if ($errText) { ($errText -replace "`r?`n", ' | ') } else { 'no runtime error' }
+            "$([math]::Round($best / 1MB, 1)) MB in ~150s = $([math]::Round($best / 1024 / 150)) KB/s | stderr: $errShort | left: $still | $tail"
         } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }

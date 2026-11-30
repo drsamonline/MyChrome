@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.78_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.78.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.78_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.79_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.79.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.79_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.78_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.79_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,16 +119,17 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.77
+## What's new in 3.9.79
 
-- **The log falls back to a second file instead of going silent.** If `MyBrowser.log` cannot
-  be opened — a lock, a permissions problem, an antivirus hold — every later line was lost
-  and the story simply stopped. It now writes `MyBrowser.2.log` in the same folder.
+- **Runtime errors go to stderr instead of a modal box.** The executable is compiled with
+  `/ErrorStdOut`, so an AutoIt runtime error prints and exits rather than waiting for someone
+  to click OK. That modal box is what your screenshot showed, and it is why a headless
+  install sat for thirty minutes writing nothing to the log.
 
-  That matters because "the log stops here" is the only evidence an install failure leaves.
+- **The CI probe captures stderr**, so the next run prints the error text itself.
 
-Earlier: **3.9.76** stopped install failures blocking on a message box. **3.9.75** placed the
-checkpoints in the branch that runs.
+Earlier: **3.9.78** narrowed the stall to one block. **3.9.76** stopped install failures
+blocking on a message box.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -219,7 +220,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.78_source.7z`.
+`MyBrowser_v3.9.79_source.7z`.
 
 ## Lineage
 
