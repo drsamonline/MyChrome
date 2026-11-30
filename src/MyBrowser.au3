@@ -5417,6 +5417,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	ElseIf $ISVIVALDI = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Vivaldi-bin\vivaldi.exe" ) Then
@@ -5429,6 +5430,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\Vivaldi-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	ElseIf $ISFIREFOX = 1 Then
 		If Not FileExists ( $TEMPDIR & "\core\firefox.exe" ) Then
@@ -5440,6 +5442,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\core\" , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	ElseIf $ISCENT = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\safemode.bat" ) Then
@@ -5452,6 +5455,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	ElseIf $ISCENTPRO = 1 Then
 		If Not FileExists ( $TEMPDIR & "\safemode.bat" ) Then
@@ -5464,6 +5468,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	ElseIf $ISBRAVEZIP = 1 Then
 		$BROWSERTYPE = "Brave"
@@ -5481,6 +5486,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	ElseIf _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" ) <> "" Then
 		$CFTDIR = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
@@ -5512,6 +5518,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 			If Not DirMove ( $TEMPDIR & "\Chrome-bin\" & $LATEST , $CHROMEDIR & "\~updated" , 1 ) Then
 				_LOG ( "staging move failed: " & $TEMPDIR )
+			EndIf
 		EndIf
 	EndIf
 	$ISCHROME = 0
