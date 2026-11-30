@@ -589,7 +589,9 @@ Check 'Every browser flag is handled by both detection passes' {
         "$($flags.Count) flags covered"
     }
 
-if ($Deep) {
+# The probe has done its job: it found the modal-dialog class of hang. It downloads
+# 200 MB, so it is opt-in now rather than part of every deep run.
+if ($Deep -and $env:MYBROWSER_INSTALL_PROBE -eq '1') {
     # A probe, not a full install. It starts /update, gives it 150 seconds, and measures how
     # many bytes arrived. That separates "the download is slow" from "the install blocks",
     # which a thirty-minute wait could not, and it costs three minutes.
