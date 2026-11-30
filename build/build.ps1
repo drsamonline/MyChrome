@@ -66,9 +66,7 @@ Write-Host 'Compiling x64 ...'
 $out64 = Join-Path $dist 'MyBrowser.exe'
 Remove-Item $out64 -Force -ErrorAction SilentlyContinue
 # Aut2Exe is a GUI-subsystem binary: use Start-Process -Wait so we do not race it.
-# /ErrorStdOut sends a runtime error to stderr and exits, instead of showing a modal
-# 'AutoIt Error' box that blocks for ever where nobody can click it.
-$p64 = Start-Process -FilePath $aut2exe64 -ArgumentList @('/in', "`"$au3`"", '/out', "`"$out64`"", '/x64', '/comp', '4', '/ErrorStdOut') -Wait -PassThru
+$p64 = Start-Process -FilePath $aut2exe64 -ArgumentList @('/in', "`"$au3`"", '/out', "`"$out64`"", '/x64', '/comp', '4') -Wait -PassThru
 if ($p64.ExitCode -ne 0 -or -not (Test-Path $out64)) {
     throw "x64 compile failed (exit $($p64.ExitCode))"
 }
@@ -76,7 +74,7 @@ if ($p64.ExitCode -ne 0 -or -not (Test-Path $out64)) {
 Write-Host 'Compiling x86 ...'
 $out86 = Join-Path $dist 'MyBrowser_x86.exe'
 Remove-Item $out86 -Force -ErrorAction SilentlyContinue
-$p86 = Start-Process -FilePath $aut2exe -ArgumentList @('/in', "`"$au3`"", '/out', "`"$out86`"", '/x86', '/comp', '4', '/ErrorStdOut') -Wait -PassThru
+$p86 = Start-Process -FilePath $aut2exe -ArgumentList @('/in', "`"$au3`"", '/out', "`"$out86`"", '/x86', '/comp', '4') -Wait -PassThru
 if ($p86.ExitCode -ne 0 -or -not (Test-Path $out86)) {
     throw "x86 compile failed (exit $($p86.ExitCode))"
 }

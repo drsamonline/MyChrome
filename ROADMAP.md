@@ -223,6 +223,7 @@ How to read the columns:
 | 3.9.80 | 2026-11-30 | CI probe unblocked. |
 | 3.9.81 | 2026-11-30 | All staging moves checked. |
 | 3.9.82 | 2026-11-30 | First release with the full audit. |
+| 3.9.83 | 2026-11-30 | ErrorStdOut removed; audit fixes kept. |
 
 
 ### End-to-end launch is tested
