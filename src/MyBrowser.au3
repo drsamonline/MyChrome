@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.65"
+Global Const $APPVERSION = "3.9.66"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -4846,6 +4846,7 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 		$DOWNLOADINFO [ $I ] [ 4 ] = $ATHREAD [ 1 ]
 	Next
 	Local $N , $DATA , $RECVERROR , $RECVLEN , $MSG , $BYTES
+	Local $IREAD = 0 , $IDONE = 0 , $IELAPSED = 0
 	Local $THREADS = UBound ( $DOWNLOADINFO )
 	Local $T = TimerInit ( )
 	Local $TIMEDIFF , $TIMEINIT = $T
@@ -4882,7 +4883,7 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 				; QueryDataAvailable reports what has landed so far - often 8 KB - and reading
 				; exactly that caps the whole download at loop-iteration speed. Ask for a real
 				; buffer; WinHttpReadData still returns as soon as data is available.
-				Local $IREAD = 65536
+				$IREAD = 65536
 				If $BYTES <> Default And $BYTES > $IREAD Then $IREAD = $BYTES
 				$DATA = _WINHTTPREADDATA ( $DOWNLOADINFO [ $I ] [ 3 ] , 2 , $IREAD )
 				$RECVERROR = @error
@@ -4989,11 +4990,11 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 	Until Not $LIVETHREADS
 	; Say what actually happened: a throughput figure turns "it felt slow" into a number
 	; and shows whether the segments overlapped.
-	Local $IELAPSED = Int ( TimerDiff ( $TIMEINIT ) / 1000 )
+	$IELAPSED = Int ( TimerDiff ( $TIMEINIT ) / 1000 )
 	If $IELAPSED < 1 Then $IELAPSED = 1
 	FileClose ( $HDLFILE )
 	; Measure after the close: the size is not on disk until the handle is released.
-	Local $IDONE = FileGetSize ( $LOCALFILE )
+	$IDONE = FileGetSize ( $LOCALFILE )
 	_LOG ( "download: " & $IDONE & " bytes in " & $IELAPSED & "s (" & Int ( $IDONE / 1024 / $IELAPSED ) & " KB/s, " & $THREADS & " segments)" )
 	FileSetAttrib ( $LOCALFILE , "+A" )
 	If $REMOTESIZE And $REMOTESIZE <> FileGetSize ( $LOCALFILE ) Then
@@ -5035,6 +5036,9 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	$CHROMEPATH = FULLPATH ( $CHROMEPATH )
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
 	Local $TEMPDIR = $CHROMEDIR & "\~update"
+	; Declared once, here: a Local inside a loop body is what raised
+	; "Variable used without being declared" at runtime.
+	Local $IEXTRACT = 0 , $ALOGH = - 1 , $SENTRIES = "" , $SENTRY = "" , $SATTRIB = "" , $SDET = ""
 	If Not FileExists ( $TEMPDIR ) Then DirCreate ( $TEMPDIR )
 	If $CHROMEINSTALLER = "" Then $CHROMEINSTALLER = $TEMPDIR & "\installer.exe"
 	$LANGEXTRACTINGCHROME = LANG ( "Update" , "ExtractingChrome" , "正在提取程序文件" )
@@ -5079,19 +5083,19 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		DirRemove ( $TEMPDIR , 1 )
 		Return SetError ( 1 , 0 , 0 )
 	EndIf
-	Local $IEXTRACT = RunWait ( $TEMPDIR & "\7z.exe x """ & $CHROMEINSTALLER & """ -y" , $TEMPDIR , @SW_HIDE )
+	$IEXTRACT = RunWait ( $TEMPDIR & "\7z.exe x """ & $CHROMEINSTALLER & """ -y" , $TEMPDIR , @SW_HIDE )
 	If $IEXTRACT <> 0 Then
 		_LOG ( "7z extraction failed with exit code " & $IEXTRACT )
 		If StringRight ( $CHROMEINSTALLER , 4 ) = ".zip" Then _UNZIPWITHWINDOWS ( $CHROMEINSTALLER , $TEMPDIR )
 	Else
 		_LOG ( "7z extraction ok" )
-		Local $ALOGH = FileFindFirstFile ( $TEMPDIR & "\*.*" )
+		$ALOGH = FileFindFirstFile ( $TEMPDIR & "\*.*" )
 		If $ALOGH <> - 1 Then
-			Local $SENTRIES = "" , $SENTRY
+			$SENTRIES = ""
 			While 1
 				$SENTRY = FileFindNextFile ( $ALOGH )
 				If @error Then ExitLoop
-				Local $SATTRIB = FileGetAttrib ( $TEMPDIR & "\" & $SENTRY )
+				$SATTRIB = FileGetAttrib ( $TEMPDIR & "\" & $SENTRY )
 				If StringInStr ( $SATTRIB , "D" ) Then
 					$SENTRIES &= $SENTRY & "\ "
 				Else
@@ -5229,7 +5233,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		; Chrome for Testing and Chromium snapshots. The first pass already found the
 		; folder and wrote the paths; this chain only knew the Omaha installer layout,
 		; so every ZIP install ended in "not compatible".
-		Local $SDET = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
+		$SDET = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
 		If $SDET <> "" Then $LATEST = FileGetVersion ( $TEMPDIR & "\" & $SDET & "\chrome.exe" )
 		If $LATEST = "" Then $LATEST = $LATESTCHROMEVER
 	ElseIf $ISFIREFOX = 1 Then
