@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.69"
+Global Const $APPVERSION = "3.9.70"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5127,16 +5127,19 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		; The version is already known from the feed. Reading it back means opening a
 		; 200 MB freshly written executable, which antivirus scans on first access - it
 		; blocked for minutes here. The post-apply check confirms it later.
+		_LOG ( "install: after folder resolve" )
 		$LATEST = $LATESTCHROMEVER
 		If $BROWSERTYPE = "Chromium" Then
 			$ISCHROMIUM = 1
 		Else
 			$ISCHROME = 1
 		EndIf
+		_LOG ( "install: before ini writes" )
 		$CHROMEEXE = "chrome.exe"
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
 		GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
+		_LOG ( "install: after ini writes" )
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
 		GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf FileExists ( $TEMPDIR & "\brave.exe" ) Then
