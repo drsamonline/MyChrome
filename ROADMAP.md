@@ -215,6 +215,7 @@ How to read the columns:
 | 3.9.72 | 2026-11-30 | GUI calls guarded in CLI mode. |
 | 3.9.73 | 2026-11-30 | RELATIVEPATH bounded. |
 | 3.9.74 | 2026-11-30 | RELATIVEPATH capped, behaviour unchanged. |
+| 3.9.75 | 2026-11-30 | Checkpoints placed in the running branch. |
 
 
 ### End-to-end launch is tested

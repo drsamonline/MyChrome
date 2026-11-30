@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.74"
+Global Const $APPVERSION = "3.9.75"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5111,7 +5111,6 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	If FileExists ( $TEMPDIR & "\Chrome-bin\" ) Then
 		$CHROMEEXE = "chrome.exe"
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
-		_LOG ( "install: relative path done" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	ElseIf FileExists ( $TEMPDIR & "\chrome.exe" ) Then
 		; A flat ZIP - Supermium and some forks unpack the browser at the root.
@@ -5143,7 +5142,9 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		_LOG ( "install: after ini writes" )
 		_LOG ( "install: computing relative path" )
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
+		_LOG ( "install: relative path done" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
+		_LOG ( "install: cft branch done" )
 	ElseIf FileExists ( $TEMPDIR & "\brave.exe" ) Then
 		$ISBRAVEZIP = 1
 		$LATEST = FileGetVersion ( $TEMPDIR & "\brave.exe" )
