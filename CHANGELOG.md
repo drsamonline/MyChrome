@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.73
+
+- `RELATIVEPATH` is bounded; the unbounded loop is what froze the install.
+
 ## 3.9.72
 
 - Every GUI call in the install path is guarded by `IsHWnd ( $HSETTINGS )`.

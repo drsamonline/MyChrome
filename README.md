@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.72_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.72.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.72_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.73_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.73.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.73_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.72_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.73_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,16 +119,14 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.72
+## What's new in 3.9.73
 
-- **The install never touches a GUI control that does not exist.** In CLI mode there is no
-  settings window, and 66 `GUICtrlSetData` / `GUICtrlSetState` calls in the install path ran
-  against control ID 0. Each is now behind `If IsHWnd ( $HSETTINGS )`.
+- **`RELATIVEPATH` no longer loops without a bound.** It shrank the base folder in a `While`
+  loop with no cap; on the install path it never returned, which is why every install froze
+  after the extraction with no further log line. It is now a 32-iteration `For` that returns
+  the same `.\App\chrome.exe` for every normal input.
 
-- **The relative-path call is bracketed by log lines**, so the next run says whether the
-  remaining stall is there or in the GUI call after it.
-
-Earlier: **3.9.71** removed the second version read. **3.9.70** added the checkpoints.
+Earlier: **3.9.72** guarded the GUI calls. **3.9.70** added the checkpoints that named this line.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -219,7 +217,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.72_source.7z`.
+`MyBrowser_v3.9.73_source.7z`.
 
 ## Lineage
 

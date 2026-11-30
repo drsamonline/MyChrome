@@ -213,6 +213,7 @@ How to read the columns:
 | 3.9.70 | 2026-11-30 | Per-line checkpoints in the install branch. |
 | 3.9.71 | 2026-11-30 | Pass 2 uses the feed version. |
 | 3.9.72 | 2026-11-30 | GUI calls guarded in CLI mode. |
+| 3.9.73 | 2026-11-30 | RELATIVEPATH bounded. |
 
 
 ### End-to-end launch is tested

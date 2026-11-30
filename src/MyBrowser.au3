@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.72"
+Global Const $APPVERSION = "3.9.73"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5814,26 +5814,23 @@ Func FIREFOXSPLITPATH ( $PATH , ByRef $DIR , ByRef $FILE , $SPLITER = "\" )
 	EndIf
 EndFunc
 Func RELATIVEPATH ( $PATH )
+	; Bounded on purpose. The previous version shrank the base folder in a While loop with
+	; no cap, and on some inputs it never terminated - the install sat there forever.
 	If $PATH = "" Then Return $PATH
 	If StringLeft ( $PATH , 1 ) = "%" Then Return $PATH
-	If Not StringInStr ( $PATH , ":" ) And StringLeft ( $PATH , 2 ) <> "\\" Then Return $PATH
+	If StringLen ( $PATH ) < 3 Then Return $PATH
 	If StringLeft ( @ScriptDir , 3 ) <> StringLeft ( $PATH , 3 ) Then Return $PATH
-	If StringRight ( $PATH , 1 ) <> "\" Then $PATH &= "\"
-	Local $R = ".\"
-	Local $POS , $DIR = @ScriptDir & "\"
-	While 1
-		$PATH = StringReplace ( $PATH , $DIR , $R )
-		If @extended Then ExitLoop
-		$POS = StringInStr ( $DIR , "\" , 0 , - 2 )
-		If $POS = 0 Then ExitLoop
-		$DIR = StringLeft ( $DIR , $POS )
-		If StringLeft ( $R , 2 ) = ".\" Then
-			$R = "..\"
-		Else
-			$R = "..\" & $R
+	Local $SDIR = StringTrimRight ( @ScriptDir , 1 )
+	Local $I , $SPOS
+	For $I = 1 To 32
+		If StringLeft ( $PATH , StringLen ( $SDIR ) + 1 ) = $SDIR & "\" Then
+			Return ".\" & StringTrimLeft ( $PATH , StringLen ( $SDIR ) + 1 )
 		EndIf
-	WEnd
-	If StringRight ( $PATH , 1 ) = "\" Then $PATH = StringTrimRight ( $PATH , 1 )
+		$SPOS = StringInStr ( $SDIR , "\" , 0 , - 1 )
+		If $SPOS = 0 Then ExitLoop
+		$SDIR = StringLeft ( $SDIR , $SPOS - 1 )
+		If StringLen ( $SDIR ) <= 2 Then ExitLoop
+	Next
 	Return $PATH
 EndFunc
 Func FULLPATH ( $PATH )
