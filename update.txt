@@ -1,5 +1,5 @@
-sha256_x64=89a89615b84fed569da6285be0447f35e823b3c24e22f1296b868563e579cb1d
-sha256=f1c2e6f5b407a61d5591146eaf20f91bcb4342d970c590782d1c54f9cb44a25c
+sha256_x64=eacd7a734b5280c5fe11bf54bb04652db6ee3e9e8782b876e1ca2243318acfdf
+sha256=4742b87254e37f27e0a4ff5ecb67aaea5db5d67707a64fb37508ecea8a2ab87f
 latest=3.9.70
 url=https://github.com/drsamonline/MyChrome/releases/download/v3.9.70/MyBrowser_v3.9.70z
 url_x64=https://github.com/drsamonline/MyChrome/releases/download/v3.9.70/MyBrowser_v3.9.70_x64.7z
