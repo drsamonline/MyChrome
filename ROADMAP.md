@@ -211,6 +211,7 @@ How to read the columns:
 | 3.9.68 | 2026-11-30 | All install declarations hoisted. |
 | 3.9.69 | 2026-11-30 | No version read on the fresh executable. |
 | 3.9.70 | 2026-11-30 | Per-line checkpoints in the install branch. |
+| 3.9.71 | 2026-11-30 | Pass 2 uses the feed version. |
 
 
 ### End-to-end launch is tested

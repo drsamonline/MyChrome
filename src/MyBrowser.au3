@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.70"
+Global Const $APPVERSION = "3.9.71"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5240,9 +5240,10 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		; Chrome for Testing and Chromium snapshots. The first pass already found the
 		; folder and wrote the paths; this chain only knew the Omaha installer layout,
 		; so every ZIP install ended in "not compatible".
-		$SDET = _FINDBROWSEREXE ( $TEMPDIR , "chrome.exe" )
-		If $SDET <> "" Then $LATEST = FileGetVersion ( $TEMPDIR & "\" & $SDET & "\chrome.exe" )
-		If $LATEST = "" Then $LATEST = $LATESTCHROMEVER
+		; Do not read the version off the extracted executable: it is a freshly written
+		; 200 MB file and antivirus scans it on first access, which blocked for minutes.
+		; The feed already said which version this is; the post-apply check confirms it.
+		$LATEST = $LATESTCHROMEVER
 	ElseIf $ISFIREFOX = 1 Then
 		$LATEST = FileGetVersion ( $TEMPDIR & "\core\firefox.exe" )
 		GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Firefox" )
