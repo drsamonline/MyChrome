@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.80
+
+- The CI probe no longer redirects stderr, which held a handle and blocked the probe itself.
+
 ## 3.9.79
 
 - Compiled with `/ErrorStdOut`: a runtime error prints to stderr and exits instead of showing a modal box.
