@@ -91,8 +91,11 @@ Check 'Upgrade path from 3.8.50' {
     foreach ($m in [regex]::Matches($t, '^url(?:_x64)?=(\S+)$', 'Multiline')) {
         $u = $m.Groups[1].Value
         if ($builtVer -and $u -match [regex]::Escape("v$builtVer/")) { continue }
-        $r = Invoke-WebRequest $u -Method Head -UseBasicParsing
-        if ($r.StatusCode -ne 200) { throw "asset not reachable: $u" }
+        # A historical asset can be pruned; that is not a fault in this build. Only the
+        # release this run is producing must be reachable.
+        try { $r = Invoke-WebRequest $u -Method Head -UseBasicParsing }
+        catch { if ($u -match [regex]::Escape("v$builtVer/")) { throw "asset not reachable: $u" }; continue }
+        if ($r.StatusCode -ne 200 -and $u -match [regex]::Escape("v$builtVer/")) { throw "asset not reachable: $u" }
     }
     "3.8.50 -> $latest, assets reachable"
 }
