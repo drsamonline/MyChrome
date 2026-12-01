@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 PackageIdentifier: drsamonline.MyBrowser
-PackageVersion: 3.9.78
+PackageVersion: 3.9.96
 InstallerLocale: en-US
 Platform:
   - Windows.Desktop
@@ -16,10 +16,10 @@ InstallModes:
 UpgradeBehavior: install
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/drsamonline/MyChrome/releases/download/v3.9.78/MyBrowser_v3.9.78_x64.zip
-    InstallerSha256: c516d049d2089dcac6234c5e6b1b12a12f2521d5c2b33d28a805ac4b08fc921d
+    InstallerUrl: https://github.com/drsamonline/MyChrome/releases/download/v3.9.96/MyBrowser_v3.9.96_x64.zip
+    InstallerSha256: d0b6887ed0ec5430682b396c4f1ca3d75ab925ee2e6b3ad628a36973465ac921
   - Architecture: x86
-    InstallerUrl: https://github.com/drsamonline/MyChrome/releases/download/v3.9.78/MyBrowser_v3.9.78.zip
-    InstallerSha256: 68c84ea09d8e27c2641f1280f9dfcb0ade0917ce3195171eb85c6b6444eca8d4
+    InstallerUrl: https://github.com/drsamonline/MyChrome/releases/download/v3.9.96/MyBrowser_v3.9.96.zip
+    InstallerSha256: 78c5f03c055f35577cecb57a6debfb3640fc7e6ceed289e6fe9a31980dcd9270
 ManifestType: installer
 ManifestVersion: 1.6.0
