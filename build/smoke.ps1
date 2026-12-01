@@ -535,6 +535,29 @@ if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
         }
     }
 
+Check '/doctor reports every local precondition' {
+        # No download: this checks the folder, the log, the staging folder, the bundled
+        # 7-Zip and the configuration, then writes MyBrowser.doctor.txt.
+        $work = Join-Path $env:TEMP ('doctor-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Force -Path $work | Out-Null
+        try {
+            Copy-Item (Join-Path $dist 'MyBrowser.exe') $work -Force
+            $au3 = Join-Path $root 'src\MyBrowser.au3'
+            $ver = ([regex]::Match((Get-Content $au3 -Raw), 'APPVERSION = "([\d.]+)"')).Groups[1].Value
+            $ini = @('[Settings]', "AppVersion=$ver", 'Platform=win', 'BrowserType=Chrome', 'Channel=Stable', 'ChromeSource=Official', 'x86=0', 'ProxyType=DIRECT', 'ChromePath=.\App\chrome.exe', 'UserDataDir=.\Profile')
+            Set-Content (Join-Path $work 'MyBrowser.ini') ($ini -join "`r`n") -Encoding ASCII
+            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/doctor' -WorkingDirectory $work -PassThru
+            if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw '/doctor did not finish in two minutes' }
+            $report = Join-Path $work 'MyBrowser.doctor.txt'
+            if (-not (Test-Path $report)) { throw 'no MyBrowser.doctor.txt was written' }
+            $text = Get-Content $report -Raw
+            foreach ($need in @('write to the app folder','write the log','create App\~update','run the bundled 7-Zip','free space')) {
+                if ($text -notmatch [regex]::Escape($need)) { throw "the report does not mention '$need': $($text -replace "`r?`n", ' | ')" }
+            }
+            (($text -split "`r?`n") | Where-Object { $_ -match 'FAIL|passed|failed' } | Select-Object -First 1).Trim()
+        } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
 Check 'The crash-line mapper resolves a compiled line' {
         # An AutoIt crash dialog reports a line in the compiled script, where includes are
         # expanded. This tool turns it into a file and line a human can open.

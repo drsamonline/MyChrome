@@ -232,12 +232,14 @@ How to read the columns:
 | 3.9.89 | 2026-12-01 | Hash check rewritten. |
 | 3.9.90 | 2026-12-01 | Crash-line mapper. |
 | 3.9.91 | 2026-12-01 | Running flag is a global. |
+| 3.9.92 | 2026-12-01 | /doctor precondition report. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
 | 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.88 | 2026-12-01 | About button, sponsor link. |
 | 3.9.89 | 2026-12-01 | Hash check rewritten. |
 | 3.9.90 | 2026-12-01 | Crash-line mapper. |
 | 3.9.91 | 2026-12-01 | Running flag is a global. |
+| 3.9.92 | 2026-12-01 | /doctor precondition report. |
 
 
 ### End-to-end launch is tested

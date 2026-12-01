@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.91"
+Global Const $APPVERSION = "3.9.92"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -35,6 +35,9 @@ $__HWND_VARS = GUICreate ( "main thread" )
 GUICtrlCreateEdit ( "" , 0 , 0 , 350 )
 If _HASPARAM ( "/selftest" ) Then
 	Exit _SELFTEST ( )
+EndIf
+If _HASPARAM ( "/doctor" ) Then
+	Exit _DOCTOR ( )
 EndIf
 ; B10: two instances would fight over the ini and the update lock.
 Local $IOTHERINSTANCE = APPISRUNNING ( @ScriptFullPath )
@@ -3698,6 +3701,130 @@ Func _HASPARAM ( $SFLAG )
 	Next
 	Return 0
 EndFunc
+Func _DOC ( $SNAME , $BOK , $SDETAIL = "" )
+	; AutoIt has no nested functions, so the helper lives beside its caller.
+	Local $SVERDICT = "FAIL"
+	If $BOK Then $SVERDICT = "PASS"
+	Return StringFormat ( "%-28s %s  %s" , $SNAME , $SVERDICT , $SDETAIL )
+EndFunc
+
+Func _DOCTOR ( )
+	; Every local precondition of an install, checked in seconds. No download.
+	; A report the user can send instead of waiting for a 200 MB failure.
+	Local $SLINES = ""
+	Local $IFAIL = 0
+	Local $SREPORT = @ScriptDir & "\MyBrowser.doctor.txt"
+
+	$SLINES &= "MyBrowser doctor" & @CRLF
+	Local $SARCH = "x86"
+	If @AutoItX64 Then $SARCH = "x64"
+	$SLINES &= "version " & $APPVERSION & "  ·  " & @OSVersion & " " & @OSBuild & "  ·  " & $SARCH & @CRLF
+	$SLINES &= StringRepeat ( "-" , 60 ) & @CRLF
+
+	; 1. the folder the app lives in
+	Local $SCANWRITE = @ScriptDir & "\~doctor.tmp"
+	Local $HCAN = FileOpen ( $SCANWRITE , 2 )
+	If $HCAN <> - 1 Then
+		FileWrite ( $HCAN , "x" )
+		FileClose ( $HCAN )
+		FileDelete ( $SCANWRITE )
+		$SLINES &= _DOC ( "write to the app folder" , 1 , @ScriptDir ) & @CRLF
+	Else
+		$SLINES &= _DOC ( "write to the app folder" , 0 , "read-only? " & @ScriptDir ) & @CRLF
+		$IFAIL += 1
+	EndIf
+
+	; 2. the log
+	Local $SLOGTEST = @ScriptDir & "\MyBrowser.log"
+	Local $HLOG = FileOpen ( $SLOGTEST , 1 )
+	If $HLOG <> - 1 Then
+		FileWriteLine ( $HLOG , "doctor: log writable" )
+		FileClose ( $HLOG )
+		$SLINES &= _DOC ( "write the log" , 1 , $SLOGTEST ) & @CRLF
+	Else
+		$SLINES &= _DOC ( "write the log" , 0 , "cannot open " & $SLOGTEST ) & @CRLF
+		$IFAIL += 1
+	EndIf
+
+	; 3. the staging folder an install creates
+	Local $SSTAGE = @ScriptDir & "\App\~update"
+	If DirCreate ( $SSTAGE ) Or FileExists ( $SSTAGE ) Then
+		Local $HT = FileOpen ( $SSTAGE & "\probe.tmp" , 2 )
+		If $HT <> - 1 Then
+			FileWrite ( $HT , "x" )
+			FileClose ( $HT )
+			FileDelete ( $SSTAGE & "\probe.tmp" )
+			$SLINES &= _DOC ( "create App\~update" , 1 , $SSTAGE ) & @CRLF
+		Else
+			$SLINES &= _DOC ( "create App\~update" , 0 , "folder exists but is not writable" ) & @CRLF
+			$IFAIL += 1
+		EndIf
+	Else
+		$SLINES &= _DOC ( "create App\~update" , 0 , "cannot create " & $SSTAGE ) & @CRLF
+		$IFAIL += 1
+	EndIf
+
+	; 4. the bundled unpacker actually runs
+	Local $S7Z = $SSTAGE & "\7z.exe"
+	FileInstall ( "7z.exe" , $S7Z , 1 )
+	FileInstall ( "7z.dll" , $SSTAGE & "\7z.dll" , 1 )
+	If FileExists ( $S7Z ) Then
+		Local $IEXIT = RunWait ( '"' & $S7Z & '" i' , $SSTAGE , @SW_HIDE )
+		If $IEXIT = 0 Then
+			$SLINES &= _DOC ( "run the bundled 7-Zip" , 1 , "exit 0" ) & @CRLF
+		Else
+			$SLINES &= _DOC ( "run the bundled 7-Zip" , 0 , "exit " & $IEXIT & " (antivirus? block?)" ) & @CRLF
+			$IFAIL += 1
+		EndIf
+	Else
+		$SLINES &= _DOC ( "run the bundled 7-Zip" , 0 , "FileInstall did not place 7z.exe" ) & @CRLF
+		$IFAIL += 1
+	EndIf
+
+	; 5. the configuration an install needs
+	Local $ACHECK [ 3 ] [ 2 ] = [ _
+		[ "Platform" , $PLATFORM ] , _
+		[ "BrowserType" , $BROWSERTYPE ] , _
+		[ "ChromePath" , $CHROMEPATH ] ]
+	Local $I
+	For $I = 0 To 2
+		If $ACHECK [ $I ] [ 1 ] = "" Then
+			$SLINES &= _DOC ( "setting: " & $ACHECK [ $I ] [ 0 ] , 0 , "empty in MyBrowser.ini" ) & @CRLF
+			$IFAIL += 1
+		Else
+			$SLINES &= _DOC ( "setting: " & $ACHECK [ $I ] [ 0 ] , 1 , $ACHECK [ $I ] [ 1 ] ) & @CRLF
+		EndIf
+	Next
+
+	; 6. free space
+	Local $IFREE = DriveSpaceFree ( @ScriptDir )
+	If $IFREE >= 2048 Then
+		$SLINES &= _DOC ( "free space" , 1 , $IFREE & " MB" ) & @CRLF
+	Else
+		$SLINES &= _DOC ( "free space" , 0 , $IFREE & " MB, an install needs about 2048" ) & @CRLF
+		$IFAIL += 1
+	EndIf
+
+	$SLINES &= StringRepeat ( "-" , 60 ) & @CRLF
+	If $IFAIL = 0 Then
+		$SLINES &= "every local check passed" & @CRLF
+	Else
+		$SLINES &= $IFAIL & " check(s) failed" & @CRLF
+	EndIf
+	Local $HREP = FileOpen ( $SREPORT , 2 )
+	If $HREP <> - 1 Then
+		FileWrite ( $HREP , $SLINES )
+		FileClose ( $HREP )
+	EndIf
+	If $IFAIL = 0 Then
+		_LOG ( "doctor: all checks passed" )
+	Else
+		_LOG ( "doctor: " & $IFAIL & " check(s) failed" )
+	EndIf
+	If $IFAIL = 0 Then Return 0
+	Return 1
+EndFunc
+
 Func _SELFTEST ( )
 	; Probes each wired source in a child process, exactly as the updater does, and kills
 	; it after 20 s. An in-process probe can block forever; a child cannot.

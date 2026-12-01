@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.91_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.91.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.91_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.92_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.92.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.92_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.91_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.92_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,16 +119,14 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.89
+## What's new in 3.9.92
 
-- **The hash check no longer raises "Variable used without being declared".** That block
-  compared two variables across three nested `If`s; it now uses a single local declared on
-  the line above it. This is the statement the crash dialog pointed at, once the reported
-  line was mapped through the include expansion.
+- **`MyBrowser.exe /doctor`** checks every local precondition of an install in seconds — no
+  download. It verifies the app folder is writable, the log can be written, `App\~update` can
+  be created, the bundled 7-Zip actually runs, the settings an install needs are present, and
+  there is disk space. It writes `MyBrowser.doctor.txt`.
 
-- **About button and sponsor link** — in the settings window and the About window.
-
-- **No Chinese anywhere**: source, release bodies (all 68 cleaned) and the release template.
+  A failed install is usually one of those six, and the report names which.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -219,7 +217,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.91_source.7z`.
+`MyBrowser_v3.9.92_source.7z`.
 
 ## Lineage
 

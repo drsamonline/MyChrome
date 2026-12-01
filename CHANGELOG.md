@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.92
+
+- `/doctor` checks the six local preconditions of an install and writes `MyBrowser.doctor.txt`.
+
 ## 3.9.91
 
 - `$CHROMEISRUNNING` is one global. It was assigned with `Local` in two functions and read in a third, where it was always empty — so the "browser is running" guard never fired.
@@ -91,6 +95,10 @@ Every release, newest first. Full notes and downloads on the
 ## 3.9.86
 
 - English only: Chinese defaults replaced, `zh-TW.ini` deleted, translator email removed, About window rewritten.
+
+## 3.9.92
+
+- `/doctor` checks the six local preconditions of an install and writes `MyBrowser.doctor.txt`.
 
 ## 3.9.91
 
