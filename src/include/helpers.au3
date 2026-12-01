@@ -375,6 +375,9 @@ Func CREATECHROMESHORTCUT ( )
 	Local $BATFILE = @ScriptDir & "\createshortcut.bat"
 	$BINARYDATA = StringToBinary ( $BATCONTENT , 1 )
 	$FILEHANDLE = FileOpen ( $BATFILE , 2 )
+	; A failed open used to make FileWrite write to -1 and carry on, so the shortcut
+	; silently never appeared.
+	If $FILEHANDLE = - 1 Then Return SetError ( 1 , 0 , 0 )
 	FileWrite ( $FILEHANDLE , $BINARYDATA )
 	FileClose ( $FILEHANDLE )
 	_RUNDOS ( "call " & $BATFILE )

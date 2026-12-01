@@ -3431,10 +3431,14 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 			While 1
 				$RESPONSETIMER = _GETVAR ( "ResponseTimer" )
 				$ADLINFO = StringSplit ( _GETVAR ( "DLInfo" ) , "|" , 2 )
-				If UBound ( $ADLINFO ) >= 6 Then
-					If IsHWnd ( $HSETTINGS ) Then
-						_SETSTATUS ( $ADLINFO [ 5 ] )
-					EndIf
+				; Indexing past the end is a hard error; DLInfo is written by another
+				; thread and can be short for a tick.
+				If UBound ( $ADLINFO ) < 6 Then ContinueLoop
+				; Indexing past the end is a hard error, and DLInfo is written by another
+				; thread: it can be short for a tick.
+				If UBound ( $ADLINFO ) < 6 Then ContinueLoop
+				If IsHWnd ( $HSETTINGS ) Then
+					_SETSTATUS ( $ADLINFO [ 5 ] )
 					If $ADLINFO [ 2 ] Then ExitLoop
 				EndIf
 				If Not ProcessExists ( $ITHREADPID ) Or _DATEDIFF ( "s" , $RESPONSETIMER , _NOWCALC ( ) ) > 30 Then
@@ -3634,6 +3638,9 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		Local $ADLINFO [ 6 ]
 		While 1
 			$ADLINFO = StringSplit ( _GETVAR ( "DLInfo" ) , "|" , 2 )
+			; Indexing past the end is a hard error; DLInfo is written by another
+			; thread and can be short for a tick.
+			If UBound ( $ADLINFO ) < 6 Then ContinueLoop
 			If IsHWnd ( $HSETTINGS ) Then
 				_SETSTATUS ( $ADLINFO [ 5 ] )
 			ElseIf $TRAYTIPPROGRESS Or TRAYTIPEXISTS ( $LANGDOWNLOADINGCHROME ) Then
@@ -4288,8 +4295,11 @@ Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $I
 	Local $SPROXY
 	If StringInStr ( $PROXY , "HTTP:" ) == 1 Then
 		$ARR = StringSplit ( $PROXY , ":" , 2 )
-		$PROXYSEVER = $ARR [ 1 ]
-		$PROXYPORT = $ARR [ 2 ]
+		; A proxy string without a port used to index past the end of the array.
+		If UBound ( $ARR ) >= 3 Then
+			$PROXYSEVER = $ARR [ 1 ]
+			$PROXYPORT = $ARR [ 2 ]
+		EndIf
 		$SPROXY = $PROXYSEVER & ":" & $PROXYPORT
 	EndIf
 	Local $HHTTPOPEN , $HCONNECT , $NAME , $A , $HREQUEST , $SHEADER , $ERROR
@@ -4450,7 +4460,8 @@ Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $I
 			$POSITION = StringInStr ( $ORECEIVED , """Version"":""" )
 			$URLTMP = StringMid ( $ORECEIVED , $POSITION + 11 , StringLen ( $ORECEIVED ) - $POSITION - 11 )
 			$URL = StringSplit ( $URLTMP , """" )
-			$EDGEVERSION = $URL [ 1 ]
+			; No quote in the response means no version, not an out-of-bounds read.
+			If UBound ( $URL ) >= 2 Then $EDGEVERSION = $URL [ 1 ]
 			$VAR = $EDGEVERSION
 			$DATA = "{}"
 			$ORECEIVED = _EDGE_POST ( $HHTTPOPEN , "/api/v1.1/internal/contents/Browser/namespaces/Default/names/" & $AP & "/versions/" & $EDGEVERSION & "/files?action=GenerateDownloadInfo&foregroundPriority=true" , $DATA )
@@ -4801,8 +4812,11 @@ Func DOWNLOAD_CHROME ( $URLS , $LOCALFILE , $DOWNLOADTHREADS = 3 , $INIFILE = "M
 	AdlibRegister ( "ResetTimer" , 1000 )
 	If StringInStr ( $PROXY , "HTTP:" ) = 1 Then
 		$ARR = StringSplit ( $PROXY , ":" , 2 )
-		$PROXYSEVER = $ARR [ 1 ]
-		$PROXYPORT = $ARR [ 2 ]
+		; A proxy string without a port used to index past the end of the array.
+		If UBound ( $ARR ) >= 3 Then
+			$PROXYSEVER = $ARR [ 1 ]
+			$PROXYPORT = $ARR [ 2 ]
+		EndIf
 	EndIf
 	Local $HHTTPOPEN , $RET , $ERROR
 	Local $SSYSDPROXY = ""
@@ -5073,7 +5087,11 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 			_ARRAYPUSH ( $S , $TIMEDIFF & ":" & $SIZE )
 			$A = StringSplit ( $S [ 0 ] , ":" )
 			If $A [ 0 ] >= 2 Then
-				Local $SSPEEDNUM = ( $SIZE - $A [ 2 ] ) / ( $TIMEDIFF - $A [ 1 ] ) / 1.024
+				Local $SSPEEDNUM = 0
+				Local $DELTA = $TIMEDIFF - $A [ 1 ]
+				; A zero divisor is a hard AutoIt error. Two samples can land in the same
+				; millisecond, and that used to stop the whole download.
+				If $DELTA > 0 Then $SSPEEDNUM = ( $SIZE - $A [ 2 ] ) / $DELTA / 1.024
 				; B7: remaining time is what people actually want from a progress line.
 				If $SSPEEDNUM > 0 And $REMOTESIZE > $SIZE Then
 					Local $IETA = Int ( ( $REMOTESIZE - $SIZE ) / ( $SSPEEDNUM * 1.024 ) )
