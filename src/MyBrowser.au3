@@ -1188,8 +1188,7 @@ Func UPDATECHECK ( )
 		If $UPDATEINTERVAL = 0 Then
 			$UPDATED = UPDATECHROME ( $CHROMEPATH , $CHANNEL )
 		Else
-			Local $LASTCHECKUPDATE , _NOWCALC ( ) )
-			$VAR = _DATEDIFF ( "h"
+			$VAR = _DATEDIFF ( "h" , _NOWCALC ( ) )
 			If $VAR >= $UPDATEINTERVAL Then
 				$UPDATED = UPDATECHROME ( $CHROMEPATH , $CHANNEL )
 			EndIf
@@ -2706,8 +2705,7 @@ Case Else
 		If StringInStr ( $PLATFORM , "mac" ) Or StringInStr ( $PLATFORM , "linux" ) Or StringInStr ( $PLATFORM , "android" ) Then
 		Else
 			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "No Browser found, please re-set the path or you can download it:\n%s\n\nDownload latest Browser now?" )
-			Local "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
-			$MSG = MsgBox ( 36
+			$MSG = MsgBox ( 36 , "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
 			If $MSG <> 6 Then
 				GUICtrlSetState ( $HCHROMEPATH , $GUI_FOCUS )
 				Return SetError ( 1 )
@@ -3727,8 +3725,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	Return $UPDATED
 EndFunc
 Func CANCELUPDATE ( )
-	Local "MyBrowser" , LANG ( "Update" , "CancelUpdateConfirm" , "Browser update is in progress, are you sure you want to cancel the update?" ) )
-	$MSG = MsgBox ( 292
+	$MSG = MsgBox ( 292 , "MyBrowser" , LANG ( "Update" , "CancelUpdateConfirm" , "Browser update is in progress, are you sure you want to cancel the update?" ) )
 	If $MSG = 6 Then
 		$ISUPDATING = 0
 	EndIf
@@ -5973,8 +5970,7 @@ Func ENDUPDATE ( )
 EndFunc
 Func EXITAPP ( )
 	If $ISUPDATING Then
-		Local "MyBrowser" , StringFormat ( LANG ( "Update" , "ExitConfirm" , "Browser is updating!\nDo you want to cancel the update and exit this program?" ) ) , 0 , $HSETTINGS )
-		$MSG = MsgBox ( 292
+		$MSG = MsgBox ( 292 , "MyBrowser" , StringFormat ( LANG ( "Update" , "ExitConfirm" , "Browser is updating!\nDo you want to cancel the update and exit this program?" ) ) , 0 , $HSETTINGS )
 		If $MSG = 7 Then Return
 		ENDUPDATE ( )
 	ElseIf ProcessExists ( $ITHREADPID ) Then
