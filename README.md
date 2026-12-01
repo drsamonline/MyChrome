@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.97_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.97.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.97_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.98_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.98.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.98_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.97_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.98_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,19 +119,16 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.97
+## What's new in 3.9.98
 
-A line-by-line audit of the install and download path, with every finding fixed before
-release. Verified green on `master` before the tag was cut.
+**The root cause of every crash report so far.**
 
-- **Division by zero in the download loop.** Two progress samples can land in the same
-  millisecond, and a zero divisor is a hard AutoIt error that stopped the download.
-- **`DLInfo` indexed past its end** in two progress loops. It is written by another thread
-  and can be one tick short.
-- **Proxy split indexed `[2]`** with no check, so a proxy string without a port crashed.
-- **Edge version split indexed `[1]`** when the response carried no quote.
-- **The shortcut script was opened without a `-1` check**, so a failed write silently
-  produced no shortcut.
+AutoIt raises *"Variable used without being declared"* for a `For` loop whose counter has
+no `Local`, `Global` or parameter declaration. **Forty functions did this** — including
+`_GUICTRLSTATUSBAR_SETPARTS`, which every crash dialog has pointed at once the reported
+line was mapped through the include expansion.
+
+All forty now declare their counter. A smoke check fails the build if one comes back.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -222,7 +219,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.97_source.7z`.
+`MyBrowser_v3.9.98_source.7z`.
 
 ## Lineage
 
