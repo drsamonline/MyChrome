@@ -115,6 +115,7 @@ Func ACCESSIBLEEXIT ( )
 	DllClose ( $HDLLOLEACC )
 EndFunc
 Func ACCESSIBLEPARENT ( $OACC , $IROLE , $ILEVEL )
+	Local $I   ; loop counter
 	If Not IsObj ( $OACC ) Then Return
 	Local $PACC , $SNAME , $ROLE
 	For $I = 1 To $ILEVEL
@@ -1025,6 +1026,7 @@ Func TABPROCESS ( $HWND , $ACTION = $AU3_RCLICK , $MOUSEX = 0 , $MOUSEY = 0 )
 	EndIf
 EndFunc
 Func BOSSKEY ( )
+	Local $I   ; loop counter
 	Local $ALIST , $PID
 	If $CHROMEISHIDDEN Then
 		RESUMEWINDOWS ( )
@@ -1052,6 +1054,7 @@ Func BOSSKEY ( )
 	EndIf
 EndFunc
 Func RESUMEWINDOWS ( )
+	Local $I   ; loop counter
 	If $HIDE2TRAY Then
 		TraySetOnEvent ( $TRAY_EVENT_PRIMARYDOWN , "" )
 		TraySetToolTip ( )
@@ -1131,6 +1134,7 @@ Func GETIEPROXY ( ByRef $SEVER , ByRef $PORT )
 	EndIf
 EndFunc
 Func GETHWNDBYPID ( $PID , $CLASS = ".*" , $TITLE = ".*" )
+	Local $I   ; loop counter
 	$LIST = WinList ( "[REGEXPCLASS:(?i)" & $CLASS & "; REGEXPTITLE:(?i)" & $TITLE & "]" )
 	For $I = 1 To $LIST [ 0 ] [ 0 ]
 		If Not BitAND ( WinGetState ( $LIST [ $I ] [ 1 ] ) , 2 ) Then ContinueLoop
@@ -1140,6 +1144,7 @@ Func GETHWNDBYPID ( $PID , $CLASS = ".*" , $TITLE = ".*" )
 	Next
 EndFunc
 Func CLOSEREGHANDLE ( )
+	Local $I   ; loop counter
 	If $HEVENT_REG Then
 		_WINAPI_CLOSEHANDLE ( $HEVENT_REG )
 		For $I = 0 To UBound ( $AREG ) - 1
@@ -4287,6 +4292,7 @@ Func _CFT_GETLATEST ( $HHTTPOPEN , $CHANNEL , $NEED_X86 )
 	Return $AVER [ 0 ] & "|" & $AURL [ 0 ]
 EndFunc
 Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $INIFILE = "MyBrowser.ini" , $PROXY = "" )
+	Local $I , $CFTI   ; loop counter
 	Local $HOST , $URLBASE , $VAR , $LATESTVER , $LATESTURLS
 	Local $HTTP = "https"
 	Local $OSARCH = StringLower ( @OSArch )

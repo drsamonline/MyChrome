@@ -1,4 +1,5 @@
 Func APPISRUNNING ( $APPPATH )
+	Local $I   ; loop counter
 	Local $EXE = StringRegExpReplace ( $APPPATH , ".*\\" , "" )
 	Local $LIST = ProcessList ( $EXE )
 	For $I = 1 To $LIST [ 0 ] [ 0 ]
@@ -9,6 +10,7 @@ Func APPISRUNNING ( $APPPATH )
 	Return 0
 EndFunc
 Func CHROMEISRUNNING ( $APPPATH = "chrome.exe" , $MSG = "Do you want to close Chrome？" )
+	Local $J , $I   ; loop counter
 	If Not APPISRUNNING ( $APPPATH ) Then Return 0
 	$VAR = MsgBox ( 52 , "MyBrowser" , $MSG , 0 , $HSETTINGS )
 	If $VAR <> 6 Then Return 1
@@ -91,6 +93,7 @@ Func GETPROCPATH ( $PID = @AutoItPID )
 	EndIf
 EndFunc
 Func _ISUACADMIN ( )
+	Local $I   ; loop counter
 	If StringRegExp ( @OSVersion , "_(XP|2003)" ) Or RegRead ( "HKLM64\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" , "EnableLUA" ) <> 1 Then
 		Return SetExtended ( 0 , IsAdmin ( ) )
 	EndIf
@@ -242,6 +245,7 @@ Func CHECKFIREFOXPINNEDPROGRAMS ( $BROWSER_PATH )
 	FileClose ( $SEARCH )
 EndFunc
 Func APPIDFROMREGISTRY ( )
+	Local $I   ; loop counter
 	Local $APPID
 	If @OSArch = "X86" Then
 		Local $AROOT [ 2 ] = [ "HKCU\SOFTWARE" , $HKLM_SOFTWARE_32 ]
@@ -422,6 +426,7 @@ Func UPDATEADDONSTARUP ( )
 	If FileExists ( @ScriptDir & "\" & "mozlz4-win64.exe" ) Then FileDelete ( @ScriptDir & "\" & "mozlz4-win64.exe" )
 EndFunc
 Func REPLACEJARPATH ( $CONTENT )
+	Local $I   ; loop counter
 	Local $MATCHES = StringRegExp ( $CONTENT , "jar:file[^""]+" , $STR_REGEXPARRAYGLOBALMATCH )
 	For $I = 0 To UBound ( $MATCHES ) - 1
 		Local $PREVPATH = $MATCHES [ $I ]
@@ -461,6 +466,7 @@ Func UPDATEEXTENSIONSJSON ( )
 	EndIf
 EndFunc
 Func REPLACELOCALPATH ( $CONTENT )
+	Local $I   ; loop counter
 	Local $MATCHES = StringRegExp ( $CONTENT , """path"":""[^""]+" , $STR_REGEXPARRAYGLOBALMATCH )
 	For $I = 0 To UBound ( $MATCHES ) - 1
 		Local $PREVPATH = $MATCHES [ $I ]

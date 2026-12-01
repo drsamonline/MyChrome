@@ -281,6 +281,7 @@ Func _WINAPI_GUIDFROMSTRINGEX ( $SGUID , $TGUID )
 	Return $ARESULT [ 0 ]
 EndFunc
 Func _WINAPI_INPROCESS ( $HWND , ByRef $HLASTWND )
+	Local $II   ; loop counter
 	If $HWND = $HLASTWND Then Return True
 	For $II = $__G_AINPROCESS_WINAPI [ 0 ] [ 0 ] To 1 Step - 1
 		If $HWND = $__G_AINPROCESS_WINAPI [ $II ] [ 0 ] Then
@@ -473,6 +474,7 @@ Func _DATEISVALID ( $SDATE )
 	Return 1
 EndFunc
 Func _DATETIMESPLIT ( $SDATE , ByRef $ADATEPART , ByRef $ITIMEPART )
+	Local $X   ; loop counter
 	Local $SDATETIME = StringSplit ( $SDATE , " T" )
 	If $SDATETIME [ 0 ] > 0 Then $ADATEPART = StringSplit ( $SDATETIME [ 1 ] , "/-." )
 	If $SDATETIME [ 0 ] > 1 Then
@@ -542,6 +544,7 @@ Global Const $__UDFGUICONSTANT_WS_VISIBLE = 268435456
 Global Const $__UDFGUICONSTANT_WS_CHILD = 1073741824
 Global $__G_AUDF_GLOBALIDS_USED [ $_UDF_GLOBALID_MAX_WIN ] [ $_UDF_GLOBALID_MAX_IDS + $_UDF_GLOBALIDS_OFFSET + 1 ]
 Func __UDF_GETNEXTGLOBALID ( $HWND )
+	Local $IINDEX , $X , $IIDINDEX   ; loop counter
 	Local $NCTRLID , $IUSEDINDEX = - 1 , $BALLUSED = True
 	If Not WinExists ( $HWND ) Then Return SetError ( - 1 , - 1 , 0 )
 	For $IINDEX = 0 To $_UDF_GLOBALID_MAX_WIN - 1
@@ -630,6 +633,7 @@ Global $__G_HSBLASTWND
 Global Const $__STATUSBARCONSTANT_CLASSNAME = "msctls_statusbar32"
 Global Const $__STATUSBARCONSTANT_WM_SIZE = 5
 Func _GUICTRLSTATUSBAR_CREATE ( $HWND , $VPARTEDGE = - 1 , $VPARTTEXT = "" , $ISTYLES = - 1 , $IEXSTYLES = 0 )
+	Local $X   ; loop counter
 	If Not IsHWnd ( $HWND ) Then Return SetError ( 1 , 0 , 0 )
 	Local $ISTYLE = BitOR ( $__UDFGUICONSTANT_WS_CHILD , $__UDFGUICONSTANT_WS_VISIBLE )
 	If $ISTYLES = - 1 Then $ISTYLES = 0
@@ -689,6 +693,7 @@ Func _GUICTRLSTATUSBAR_RESIZE ( $HWND )
 	_SENDMESSAGE ( $HWND , $__STATUSBARCONSTANT_WM_SIZE )
 EndFunc
 Func _GUICTRLSTATUSBAR_SETPARTS ( $HWND , $APARTS = - 1 , $APARTWIDTH = 25 )
+	Local $X   ; loop counter
 	Local $TPARTS , $IPARTS = 1
 	If IsArray ( $APARTS ) <> 0 Then
 		$APARTS [ UBound ( $APARTS ) - 1 ] = - 1
@@ -764,6 +769,7 @@ Global Const $WM_CHAR = 258
 Global Const $WM_SYSKEYDOWN = 260
 Global Const $WM_SYSCHAR = 262
 Func _ARRAYPUSH ( ByRef $AARRAY , $VVALUE , $IDIRECTION = 0 )
+	Local $I   ; loop counter
 	If $IDIRECTION = Default Then $IDIRECTION = 0
 	If ( Not IsArray ( $AARRAY ) ) Then Return SetError ( 1 , 0 , 0 )
 	If UBound ( $AARRAY , $UBOUND_DIMENSIONS ) <> 1 Then Return SetError ( 3 , 0 , 0 )
@@ -972,6 +978,7 @@ Func _WINHTTPCONNECT ( $HSESSION , $SSERVERNAME , $ISERVERPORT = Default )
 	Return $ACALL [ 0 ]
 EndFunc
 Func _WINHTTPCRACKURL ( $SURL , $IFLAG = Default )
+	Local $I   ; loop counter
 	__WINHTTPDEFAULT ( $IFLAG , $ICU_ESCAPE )
 	Local $TURL_COMPONENTS = DllStructCreate ( "dword StructSize;" & "ptr SchemeName;" & "dword SchemeNameLength;" & "int Scheme;" & "ptr HostName;" & "dword HostNameLength;" & "word Port;" & "ptr UserName;" & "dword UserNameLength;" & "ptr Password;" & "dword PasswordLength;" & "ptr UrlPath;" & "dword UrlPathLength;" & "ptr ExtraInfo;" & "dword ExtraInfoLength" )
 	DllStructSetData ( $TURL_COMPONENTS , 1 , DllStructGetSize ( $TURL_COMPONENTS ) )
@@ -1054,6 +1061,7 @@ Func _WINHTTPOPEN ( $SUSERAGENT = Default , $IACCESSTYPE = Default , $SPROXYNAME
 	Return $ACALL [ 0 ]
 EndFunc
 Func _WINHTTPOPENREQUEST ( $HCONNECT , $SVERB = Default , $SOBJECTNAME = Default , $SVERSION = Default , $SREFERRER = Default , $SACCEPTTYPES = Default , $IFLAGS = Default )
+	Local $I   ; loop counter
 	__WINHTTPDEFAULT ( $SVERB , "GET" )
 	__WINHTTPDEFAULT ( $SOBJECTNAME , "" )
 	__WINHTTPDEFAULT ( $SVERSION , "HTTP/1.1" )

@@ -567,6 +567,58 @@ Check '/doctor reports every local precondition' {
         } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
     }
 
+Check 'Every loop variable is declared' {
+        # AutoIt raises "Variable used without being declared" for a For loop whose
+        # counter has no Local, Global or parameter. Forty functions did this and every
+        # crash report landed on one of them.
+        $script = @'
+import re, sys
+files = ["src/MyBrowser.au3", "src/include/udf.au3", "src/include/helpers.au3"]
+bad = 0
+for f in files:
+    lines = open(f, encoding="utf-8", errors="surrogateescape").read().replace("\r\n", "\n").split("\n")
+    g = set()
+    for l in lines:
+        m = re.match(r"^(?:Global|Global Const|Const)\s+(.*)$", l.strip())
+        if m:
+            for part in re.split(r",(?![^()]*\))", m.group(1)):
+                mm = re.match(r"\s*\$(\w+)", part)
+                if mm: g.add(mm.group(1).lower())
+    i = 0
+    while i < len(lines):
+        m = re.match(r"^Func\s+(\w+)\s*\((.*)\)", lines[i].strip())
+        if not m:
+            i += 1; continue
+        s = i
+        e = next(j for j in range(i+1, len(lines)) if lines[j].strip().startswith("EndFunc"))
+        p = {v.lower() for v in re.findall(r"\$(\w+)", m.group(2))}
+        d = set()
+        for j in range(s, e):
+            mm = re.match(r"^Local\s+(.*)$", lines[j].strip())
+            if mm:
+                for part in re.split(r",(?![^()]*\))", mm.group(1)):
+                    x = re.match(r"\s*\$(\w+)", part)
+                    if x: d.add(x.group(1).lower())
+        for j in range(s, e):
+            mm = re.match(r"^\s*For\s+\$(\w+)\s*=", lines[j])
+            if mm:
+                v = mm.group(1).lower()
+                if v not in d and v not in p and v not in g:
+                    print(f"{f}:{j+1} {m.group(1)}: ${mm.group(1)}"); bad += 1
+        i = e + 1
+sys.exit(1 if bad else 0)
+'@
+        $tmp = Join-Path $env:TEMP ('loopvar-' + [guid]::NewGuid().ToString('N') + '.py')
+        Set-Content -Path $tmp -Value $script -Encoding UTF8
+        try {
+            $py = (Get-Command python -ErrorAction SilentlyContinue) ?? (Get-Command python3 -ErrorAction SilentlyContinue)
+            if (-not $py) { throw 'python is not available on this runner' }
+            $out = & $py.Source $tmp 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "undeclared loop variables: $out" }
+            'every loop counter is declared'
+        } finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
+    }
+
 Check 'The crash-line mapper resolves a compiled line' {
         # An AutoIt crash dialog reports a line in the compiled script, where includes are
         # expanded. This tool turns it into a file and line a human can open.
