@@ -227,7 +227,9 @@ How to read the columns:
 | 3.9.84 | 2026-11-30 | Build concurrency; audit fixes shipped. |
 | 3.9.85 | 2026-12-01 | Install variables at file scope. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
+| 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
+| 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 
 
 ### End-to-end launch is tested

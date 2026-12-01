@@ -332,7 +332,7 @@ Func FIREFOXCHECKDEFAULTBROWSER ( $BROWSERPATH )
 	EndIf
 EndFunc
 Func GETPLUGINSDIR ( )
-	Local $DIR = FileSelectFolder ( LANG ( "GUI" , "SaveToPluginsDir" , "指定 Firefox 插件目录" ) , "" , 1 + 4 , @ScriptDir , $HSETTINGS )
+	Local $DIR = FileSelectFolder ( LANG ( "GUI" , "SaveToPluginsDir" , "Specify Firefox add-on directory" ) , "" , 1 + 4 , @ScriptDir , $HSETTINGS )
 	FileChangeDir ( @ScriptDir )
 	If $DIR = "" Then Return
 	$PLUGINSDIR = RELATIVEPATH ( $DIR )
@@ -345,7 +345,7 @@ Func CREATECHROMESHORTCUT ( )
 	If Not FileExists ( FULLPATH ( $CHROMEPATH ) ) Then
 		If StringInStr ( $PLATFORM , "mac" ) Or StringInStr ( $PLATFORM , "linux" ) Or StringInStr ( $PLATFORM , "android" ) Then
 		Else
-			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "找不到浏览器程序文件： \n%s\n\n请重新设置或者从网络下载！\n需要从网络下载浏览器的最新版本吗？" )
+			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "No Browser found, please re-set the path or you can download it:\n%s\n\nDownload latest Browser now?" )
 			Local $MSG = MsgBox ( 36 , "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
 			If $MSG <> 6 Then
 				GUICtrlSetState ( $HCHROMEPATH , $GUI_FOCUS )
