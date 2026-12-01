@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.85"
+Global Const $APPVERSION = "3.9.86"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -211,18 +211,18 @@ Global $ENVID = RegRead ( "HKLM64\SOFTWARE\Microsoft\Cryptography" , "MachineGui
 $ENVID &= RegRead ( "HKLM64\SOFTWARE\Microsoft\Windows NT\CurrentVersion" , "InstallDate" )
 $ENVID &= DriveGetSerial ( @HomeDrive & "\" )
 $ENVID = StringTrimLeft ( _WINAPI_HASHSTRING ( $ENVID , 0 , 16 ) , 2 )
-$NOTFOUND = StringFormat ( LANG ( "GUI" , "NotFound" , "未找到" ) )
-$PLEASECHECK = StringFormat ( LANG ( "GUI" , "PleaseCheck" , "，请检查配置" ) )
-$AND = StringFormat ( LANG ( "GUI" , "And" , "和" ) )
-$WUXIAOAPP = StringFormat ( LANG ( "GUI" , "wuxiaoapp" , " 不是有效的32位或64位 Windows 应用程序" ) )
-$INJECTGC1 = StringFormat ( LANG ( "GUI" , "injectgc1" , "注入GreenChrome成功，重启浏览器生效！" ) )
-$INJECTGC2 = StringFormat ( LANG ( "GUI" , "injectgc2" , "注入GreenChrome成功！" ) )
-$INJECTGC3 = StringFormat ( LANG ( "GUI" , "injectgc3" , "注入GreenChrome失败！" ) )
-$REMOVEGC1 = StringFormat ( LANG ( "GUI" , "removegc1" , "解除GreenChrome成功，重启浏览器生效！" ) )
-$REMOVEGC2 = StringFormat ( LANG ( "GUI" , "removegc2" , "解除GreenChrome成功！" ) )
-$REMOVEGC3 = StringFormat ( LANG ( "GUI" , "removegc3" , "解除GreenChrome失败！" ) )
-$PLEASEDOWNLOAD = StringFormat ( LANG ( "GUI" , "PleaseDownload" , " ,请先下载程序文件！\n是否立即下载？\n\n【是】:按[常规]选项卡里面的设置立即下载  【否】:不下载" ) )
-$GUANFANG = StringFormat ( LANG ( "GUI" , "guanfang" , "官方" ) )
+$NOTFOUND = StringFormat ( LANG ( "GUI" , "NotFound" , "Not found" ) )
+$PLEASECHECK = StringFormat ( LANG ( "GUI" , "PleaseCheck" , ", please check the configuration" ) )
+$AND = StringFormat ( LANG ( "GUI" , "And" , "and" ) )
+$WUXIAOAPP = StringFormat ( LANG ( "GUI" , "wuxiaoapp" , "Not a valid 32-bit or 64-bit Windows application" ) )
+$INJECTGC1 = StringFormat ( LANG ( "GUI" , "injectgc1" , "Inject GreenChrome successfully, restart the browser to take effect!" ) )
+$INJECTGC2 = StringFormat ( LANG ( "GUI" , "injectgc2" , "Inject GreenChrome successfully!" ) )
+$INJECTGC3 = StringFormat ( LANG ( "GUI" , "injectgc3" , "Inject GreenChrome failed!" ) )
+$REMOVEGC1 = StringFormat ( LANG ( "GUI" , "removegc1" , "Remove GreenChrome successfully, restart the browser to take effect!" ) )
+$REMOVEGC2 = StringFormat ( LANG ( "GUI" , "removegc2" , "Remove GreenChrome successfully" ) )
+$REMOVEGC3 = StringFormat ( LANG ( "GUI" , "removegc3" , "Remove GreenChrome failed!" ) )
+$PLEASEDOWNLOAD = StringFormat ( LANG ( "GUI" , "PleaseDownload" , ",please download the program file first! \nDownload now? \n\n [Yes]: Press the settings in the [General] tab to download immediately [No]: Do not download" ) )
+$GUANFANG = StringFormat ( LANG ( "GUI" , "guanfang" , "Official" ) )
 $CHROMESOURCE = $GUANFANG
 If Not FileExists ( $INIFILE ) Then
 	$FIRSTRUN = 1
@@ -894,7 +894,7 @@ Func TABPLUS ( )
 	If Not ProcessExists ( "TabPlus.exe" ) Then Run ( @ComSpec & " /c " & $CMD , "" , @SW_HIDE )
 EndFunc
 Func EDGEDOWNLOAD ( )
-	$EDGEDOWNLOAD = MsgBox ( 64 + 4 , "MyBrowser" , StringFormat ( LANG ( "Update" , "edgedownload" , "是否打开Edge网页下载链接？" ) ) , 0 , $HSETTINGS )
+	$EDGEDOWNLOAD = MsgBox ( 64 + 4 , "MyBrowser" , StringFormat ( LANG ( "Update" , "edgedownload" , "Do you want to open the Edge web download link?" ) ) , 0 , $HSETTINGS )
 	If $EDGEDOWNLOAD = 6 Then ShellExecute ( "https://www.microsoft.com/edge" )
 EndFunc
 Func HOOKMOUSE ( )
@@ -1042,7 +1042,7 @@ Func BOSSKEY ( )
 			TraySetIcon ( $CHROMEPATH )
 			TraySetOnEvent ( $TRAY_EVENT_PRIMARYDOWN , "ResumeWindows" )
 			TraySetState ( 1 )
-			TraySetToolTip ( StringFormat ( LANG ( "GUI" , "UnhideChrome" , "Chrome已隐藏\n点击取消隐藏" ) , 0 ) )
+			TraySetToolTip ( StringFormat ( LANG ( "GUI" , "UnhideChrome" , "Browser is hidden\nClick to unhide Browser" ) , 0 ) )
 		EndIf
 	EndIf
 EndFunc
@@ -1070,47 +1070,18 @@ Func RESUMEWINDOWS ( )
 	EndIf
 EndFunc
 Func LANGCHECK ( )
-	If $LANGUAGE = "Auto" And FileExists ( @ScriptDir & "\lang\lang.ini" ) Then
-		Return @ScriptDir & "\lang\lang.ini"
-	EndIf
-	Local $LNGFILE
-	If $LANGUAGE = "zh-CN" Then
-		Return ""
-	ElseIf FileExists ( @ScriptDir & "\Lang\" & $LANGUAGE & ".ini" ) And $LANGUAGE <> "en-US" And $LANGUAGE <> "zh-TW" Then
-		; E4: any language can be added by dropping Lang\<code>.ini and setting Language=<code>.
-		$LNGFILE = @ScriptDir & "\Lang\" & $LANGUAGE & ".ini"
-	ElseIf $LANGUAGE = "zh-TW" Then
-		$LNGFILE = @ScriptDir & "\Lang\zh-TW.ini"
-	ElseIf $LANGUAGE = "en-US" Then
-		$LNGFILE = @ScriptDir & "\Lang\en-US.ini"
-	EndIf
-	If Not $LNGFILE Then
-		If @OSLang = "0004" Or @OSLang = "0804" Then
-			Return ""
-		ElseIf StringRight ( @OSLang , 2 ) = "04" Then
-			$LNGFILE = @ScriptDir & "\Lang\zh-TW.ini"
-		EndIf
-	EndIf
-	If Not FileExists ( @ScriptDir & "\Lang" ) Then
-		DirCreate ( @ScriptDir & "\Lang\" )
-	EndIf
-	If Not $LNGFILE Then
-		$LNGFILE = @ScriptDir & "\Lang\en-US.ini"
-	EndIf
-	If $LNGFILE = @ScriptDir & "\Lang\zh-TW.ini" Then
-		If Not FileExists ( $LNGFILE ) Or IniRead ( $LNGFILE , "Lang" , "Version" , "" ) <> $APPVERSION Then
-			FileInstall ( "zh-TW.ini" , $LNGFILE , 1 )
-		EndIf
-	ElseIf $LNGFILE = @ScriptDir & "\Lang\en-US.ini" Then
-		If Not FileExists ( $LNGFILE ) Or IniRead ( $LNGFILE , "Lang" , "Version" , "" ) <> $APPVERSION Then
-			FileInstall ( "en-US.ini" , $LNGFILE , 1 )
-		EndIf
-	Else
-		; A language file the user supplied: leave it alone, whatever version it declares.
-		If Not FileExists ( $LNGFILE ) Then FileInstall ( "en-US.ini" , $LNGFILE , 1 )
+	; English only. Any Lang\<code>.ini the user drops in is still honoured, so a
+	; translation can be added without a rebuild, but nothing selects Chinese any more.
+	Local $LNGFILE = ""
+	If FileExists ( @ScriptDir & "\Lang\en-US.ini" ) Then $LNGFILE = @ScriptDir & "\Lang\en-US.ini"
+	If Not FileExists ( @ScriptDir & "\Lang" ) Then DirCreate ( @ScriptDir & "\Lang\" )
+	If $LNGFILE = "" Then $LNGFILE = @ScriptDir & "\Lang\en-US.ini"
+	If Not FileExists ( $LNGFILE ) Or IniRead ( $LNGFILE , "Lang" , "Version" , "" ) <> $APPVERSION Then
+		FileInstall ( "en-US.ini" , $LNGFILE , 1 )
 	EndIf
 	Return $LNGFILE
 EndFunc
+
 Func LANG ( $SECTION , $KEY , $DEFALTSTR )
 	If Not $LANGFILE Then
 		Return $DEFALTSTR
@@ -1378,8 +1349,6 @@ Func CHECKAPPUPDATE ( )
 		$FLAG_URL &= "_x64"
 	EndIf
 	If $LANGFILE Then
-		If StringInStr ( $LANGFILE , "zh-TW.ini" ) Then
-			$FLAG_UPDATE &= "_zh-TW"
 		Else
 			$FLAG_UPDATE &= "_en-US"
 		EndIf
@@ -1395,9 +1364,9 @@ Func CHECKAPPUPDATE ( )
 	EndIf
 	$UPDATEINFO = BinaryToString ( InetRead ( "https://raw.githubusercontent.com/drsamonline/MyChrome/master/update.txt" , 27 ) , 4 )
 	$UPDATEINFO = StringStripWS ( $UPDATEINFO , 3 )
-	$LANGUPDATETIPS = LANG ( "AppUpdate" , "UpdateTips" , "%s 可以更新，是否立即下载？\n\n您的版本： %s，最新版本： %s\n\n%s" )
-	$LANGUPDATED = LANG ( "AppUpdate" , "Updated" , "%s 已更新至 %s !" )
-	$LANGUPDATEFAILED = LANG ( "AppUpdate" , "UpdateFailed" , "%s 自动更新失败！\n\n是否打开项目主页反馈？" )
+	$LANGUPDATETIPS = LANG ( "AppUpdate" , "UpdateTips" , "%s can be updated. Download now? \n\nLatest version: \t%s\nYour version: \t%s%s\n\n [Yes]: Update now [No]: Do not update (not prompted next time) [Cancel]: Do not update (will prompt next time)" )
+	$LANGUPDATED = LANG ( "AppUpdate" , "Updated" , "%s updated to %s !" )
+	$LANGUPDATEFAILED = LANG ( "AppUpdate" , "UpdateFailed" , "%s update failed!\n\nWhether to feedback to XiRan?" )
 	$MATCH = StringRegExp ( $UPDATEINFO , "(?ism)^\W*latest=(\N+)$.*^\W*" & $FLAG_URL & "=(\N+)$.*^\W*" & $FLAG_UPDATE & "=(\N*)$" , 1 )
 	If Not @error Then
 		$LATESTAPPVER = $MATCH [ 0 ]
@@ -1409,7 +1378,7 @@ Func CHECKAPPUPDATE ( )
 			ElseIf IniRead ( $INIFILE , "Settings" , "SilentUpdateCheck" , "0" ) = "1" Then
 				; B8: notify instead of interrupting. The user updates from Settings when ready.
 
-				TrayTip ( "MyBrowser" , StringFormat ( LANG ( "AppUpdate" , "UpdateAvailableTip" , "%s %s 可用，可在设置中更新。" ) , "MyBrowser" , $LATESTAPPVER ) , 10 , 1 )
+				TrayTip ( "MyBrowser" , StringFormat ( LANG ( "AppUpdate" , "UpdateAvailableTip" , "MyBrowser %s is available — update from Settings." ) , "MyBrowser" , $LATESTAPPVER ) , 10 , 1 )
 				$MSG = 7
 			Else
 				$MSG = MsgBox ( 68 , "MyBrowser" , StringFormat ( $LANGUPDATETIPS , "MyBrowser" , $APPVERSION , $LATESTAPPVER , $UPDATE ) )
@@ -1446,17 +1415,17 @@ Func UPDATEAPP ( $EXE = @ScriptFullPath , $URL = "" , $MIRROR = "" , $SHA256 = "
 	TraySetClick ( 8 )
 	TraySetToolTip ( "MyBrowser" )
 	TraySetOnEvent ( $TRAY_EVENT_PRIMARYDOWN , "TrayTipProgress" )
-	Local $ICANCEL = TrayCreateItem ( LANG ( "AppUpdate" , "CancelUpdate" , "取消更新" ) & " ..." )
+	Local $ICANCEL = TrayCreateItem ( LANG ( "AppUpdate" , "CancelUpdate" , "Cancel update" ) & " ..." )
 	TrayItemSetOnEvent ( - 1 , "CancelAppUpdate" )
-	$LANGDOWNLOADING = LANG ( "AppUpdate" , "Downloading" , "下载" )
-	$LANGDOWNLOADTIPS = LANG ( "AppUpdate" , "DownloadTips" , "点击图标可查看下载进度" )
+	$LANGDOWNLOADING = LANG ( "AppUpdate" , "Downloading" , "Downloading" )
+	$LANGDOWNLOADTIPS = LANG ( "AppUpdate" , "DownloadTips" , "Click to view progress" )
 	TrayTip ( "MyBrowser" , StringFormat ( "%s %s ...\n%s" , $LANGDOWNLOADING , "MyBrowser" , $LANGDOWNLOADTIPS ) , 10 , 1 )
 	$CANCELAPPUPDATE = False
 	Do
 		Sleep ( 250 )
 		If $CANCELAPPUPDATE Then
 			$UPDATED = - 1
-			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , "MyBrowser " & LANG ( "AppUpdate" , "UpdateCanceled" , "更新已取消" ) )
+			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , "MyBrowser " & LANG ( "AppUpdate" , "UpdateCanceled" , "Update canceled" ) )
 			ExitLoop
 		EndIf
 		$IBYTESSIZE = InetGetInfo ( $HDOWNLOAD , $INET_DOWNLOADREAD ) / 1024
@@ -1496,7 +1465,7 @@ Func UPDATEAPP ( $EXE = @ScriptFullPath , $URL = "" , $MIRROR = "" , $SHA256 = "
 				TrayItemDelete ( $ICANCEL )
 				TraySetState ( 2 )
 				DirRemove ( $TEMP , 1 )
-				_ShowError ( StringFormat ( LANG ( "AppUpdate" , "HashMismatch" , "下载的更新包校验失败，已取消更新。" ) , "MyBrowser" ) , 64 )
+				_ShowError ( StringFormat ( LANG ( "AppUpdate" , "HashMismatch" , "The downloaded update failed its checksum test. The update was cancelled." ) , "MyBrowser" ) , 64 )
 				Return 0
 			EndIf
 		EndIf
@@ -1513,7 +1482,7 @@ Func UPDATEAPP ( $EXE = @ScriptFullPath , $URL = "" , $MIRROR = "" , $SHA256 = "
 				TrayItemDelete ( $ICANCEL )
 				TraySetState ( 2 )
 				DirRemove ( $TEMP , 1 )
-				_ShowError ( LANG ( "AppUpdate" , "ReplaceFailed" , "無法寫入新版本，已還原原本的程式。" ) )
+				_ShowError ( LANG ( "AppUpdate" , "ReplaceFailed" , "Could not write the new version; the original program has been restored." ) )
 				Return 0
 			EndIf
 			FileDelete ( $EXE & ".bak" )
@@ -1542,11 +1511,11 @@ Func SETTINGS ( )
 		EndIf
 	EndIf
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
-	Local $LANGINTVNEVER = LANG ( "GUI" , "IntvNever" , "从不" )
-	Local $LANGINTVEVERYWEEK = LANG ( "GUI" , "IntvEveryWeek" , "每周" )
-	Local $LANGINTVEVERYDAY = LANG ( "GUI" , "IntvEveryDay" , "每天" )
-	Local $LANGINTVEVERYHOUR = LANG ( "GUI" , "IntvEveryHour" , "每小时" )
-	Local $LANGINTVONSTARTUP = LANG ( "GUI" , "IntvOnStartup" , "每次启动时" )
+	Local $LANGINTVNEVER = LANG ( "GUI" , "IntvNever" , "Never" )
+	Local $LANGINTVEVERYWEEK = LANG ( "GUI" , "IntvEveryWeek" , "Every week" )
+	Local $LANGINTVEVERYDAY = LANG ( "GUI" , "IntvEveryDay" , "Every day" )
+	Local $LANGINTVEVERYHOUR = LANG ( "GUI" , "IntvEveryHour" , "Every hour" )
+	Local $LANGINTVONSTARTUP = LANG ( "GUI" , "IntvOnStartup" , "On startup" )
 	Switch $UPDATEINTERVAL
 	Case - 1
 		$UPDATEINTERVAL = $LANGINTVNEVER
@@ -1588,25 +1557,25 @@ Case Else
 	GUICtrlCreateLabel ( $LANGCOPYRIGHT , 210 , 10 , - 1 , - 1 )
 	GUICtrlSetCursor ( - 1 , 0 )
 	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "About" , "关于" ) )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "About" , "About" ) )
 	GUICtrlSetOnEvent ( - 1 , "OpenWebsite" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "Instructions" , "使用说明" ) , 425 , 10 , - 1 , - 1 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "Instructions" , "Instructions" ) , 425 , 10 , - 1 , - 1 )
 	GUICtrlSetCursor ( - 1 , 0 )
 	GUICtrlSetColor ( - 1 , 255 )
 	GUICtrlSetOnEvent ( - 1 , "Instructions" )
 	GUICtrlCreateTab ( 5 , 35 , 492 , 430 )
-	GUICtrlCreateTabItem ( LANG ( "GUI" , "TabGeneral" , "常规" ) )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "GroupChromeApp" , "浏览器程序文件" ) , 10 , 80 , 480 , 190 )
+	GUICtrlCreateTabItem ( LANG ( "GUI" , "TabGeneral" , "General" ) )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "GroupChromeApp" , "Browser executable" ) , 10 , 80 , 480 , 190 )
 	; A semibold caption distinguishes each section without a heavy border.
 	GUICtrlSetFont ( - 1 , 10 , 600 , 0 , "Segoe UI" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "ChromePath" , "浏览器路径：" ) , 20 , 110 , - 1 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "ChromePath" , "Browser path:" ) , 20 , 110 , - 1 , 20 )
 	$HCHROMEPATH = GUICtrlCreateEdit ( $CHROMEPATH , 100 , 106 , 320 , 20 , $ES_AUTOHSCROLL )
-	$HGETCHROMEPATH = GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "浏览" ) , 430 , 106 , 50 , 20 )
+	$HGETCHROMEPATH = GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "Browse" ) , 430 , 106 , 50 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_GetChromePath" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "ChromeSource" , "浏览器来源：" ) , 20 , 144 , - 1 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "ChromeSource" , "Browser from:" ) , 20 , 144 , - 1 , 20 )
 	$HCHROMESOURCE = GUICtrlCreateCombo ( "" , 100 , 140 , 160 , 20 , $CBS_DROPDOWNLIST )
-	$LANGCHROMESOURCESYS = LANG ( "GUI" , "ChromeSourceSys" , "从系统中提取" )
-	$LANGCHROMESOURCEINSTALLER = LANG ( "GUI" , "ChromeSourceInstaller" , "从离线安装包提取" )
+	$LANGCHROMESOURCESYS = LANG ( "GUI" , "ChromeSourceSys" , "Your system" )
+	$LANGCHROMESOURCEINSTALLER = LANG ( "GUI" , "ChromeSourceInstaller" , "Offline installer" )
 	If StringInStr ( $PLATFORM , "win" ) Then
 		If StringInStr ( $BROWSERTYPE , "Chrome" ) Or StringInStr ( $BROWSERTYPE , "Chromium" ) Then
 			If $LANGUAGE = "en-US" Then
@@ -1629,7 +1598,7 @@ Case Else
 		EndIf
 	EndIf
 	GUICtrlSetOnEvent ( - 1 , "GUI_EventChromeSource" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "Channel" , "分支：" ) , 20 , 174 , - 1 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "Channel" , "Channel:" ) , 20 , 174 , - 1 , 20 )
 	$HPLATFORM = GUICtrlCreateCombo ( "" , 70 , 170 , 70 , 20 , $CBS_DROPDOWNLIST )
 	GUICtrlSetData ( - 1 , "win|mac|linux|android" , $PLATFORM )
 	GUICtrlSetOnEvent ( - 1 , "GUI_CheckPlatform" )
@@ -1639,10 +1608,10 @@ Case Else
 	$HCHANNEL = GUICtrlCreateCombo ( "" , 225 , 170 , 70 , 20 , $CBS_DROPDOWNLIST )
 	GUICtrlSetData ( - 1 , "Stable|Beta|Dev|Canary" , $CHANNEL )
 	GUICtrlSetOnEvent ( - 1 , "GUI_CheckChrome" )
-	GUICtrlCreateButton ( LANG ( "GUI" , "CreateChromeShortcut" , "创建快捷方式" ) , 360 , 139 , 120 , 22 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "CreateChromeShortcutTip" , "创建当前浏览器的快捷方式到桌面（不支持中文路径）" ) )
+	GUICtrlCreateButton ( LANG ( "GUI" , "CreateChromeShortcut" , "Create Shortcut" ) , 360 , 139 , 120 , 22 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "CreateChromeShortcutTip" , "Create a shortcut of the current browser to the desktop(Does not support Chinese paths)" ) )
 	GUICtrlSetOnEvent ( - 1 , "CreateChromeShortcut" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "CheckBrowserWeishu" , "浏览器位数：" ) , 20 , 204 , - 1 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "CheckBrowserWeishu" , "Browser digits:" ) , 20 , 204 , - 1 , 20 )
 	$HX86 = GUICtrlCreateCombo ( "" , 130 , 200 , 130 , 20 , $CBS_DROPDOWNLIST )
 	If $X86 = 1 Then
 		$BROWSERBIT = "x86"
@@ -1654,81 +1623,81 @@ Case Else
 		GUICtrlSetState ( - 1 , $GUI_DISABLE )
 	EndIf
 	GUICtrlSetOnEvent ( - 1 , "GUI_Eventx86" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "CheckBrowserUpdate" , "检查浏览器更新：" ) , 20 , 235 , 110 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "CheckBrowserUpdate" , "Check update:" ) , 20 , 235 , 110 , 20 )
 	$HUPDATEINTERVAL = GUICtrlCreateCombo ( "" , 130 , 230 , 130 , 20 , $CBS_DROPDOWNLIST )
 	$VAR = StringFormat ( "%s|%s|%s|%s|%s" , $LANGINTVONSTARTUP , $LANGINTVEVERYHOUR , $LANGINTVEVERYDAY , $LANGINTVEVERYWEEK , $LANGINTVNEVER )
 	GUICtrlSetData ( - 1 , $VAR , $UPDATEINTERVAL )
-	$HCHECKUPDATE = GUICtrlCreateButton ( LANG ( "GUI" , "UpdateNow" , "立即更新" ) , 360 , 169 , 120 , 22 )
+	$HCHECKUPDATE = GUICtrlCreateButton ( LANG ( "GUI" , "UpdateNow" , "Update Now" ) , 360 , 169 , 120 , 22 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_Start_End_ChromeUpdate" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "LatestVersion" , "最新版本：" ) , 280 , 204 , 100 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "LatestVersion" , "Latest Version:" ) , 280 , 204 , 100 , 20 )
 	$HLATESTCHROMEVER = GUICtrlCreateLabel ( "" , 380 , 204 , 90 , 20 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "ClickToViewUrl" , "点击查看下载地址" ) )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "ClickToViewUrl" , "Click to view urls" ) )
 	GUICtrlSetCursor ( - 1 , 0 )
 	GUICtrlSetColor ( - 1 , 255 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_ShowUrl" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "CurrentVersion" , "当前版本：" ) , 280 , 235 , 100 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "CurrentVersion" , "Current version:" ) , 280 , 235 , 100 , 20 )
 	$HCURRENTVER = GUICtrlCreateLabel ( "" , 380 , 235 , 90 , 20 )
 	GUICtrlSetData ( - 1 , $CHROMEFILEVERSION )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "ChromeUserData" , "浏览器用户数据文件" ) , 10 , 290 , 480 , 80 )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "ChromeUserData" , "Browser User Data" ) , 10 , 290 , 480 , 80 )
 	; A semibold caption distinguishes each section without a heavy border.
 	GUICtrlSetFont ( - 1 , 10 , 600 , 0 , "Segoe UI" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "UserDataDir" , "用户数据文件夹：" ) , 20 , 320 , 110 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "UserDataDir" , "User Data folder:" ) , 20 , 320 , 110 , 20 )
 	$HUSERDATADIR = GUICtrlCreateEdit ( $USERDATADIR , 130 , 315 , 290 , 20 , $ES_AUTOHSCROLL )
-	GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "浏览" ) , 430 , 315 , 50 , 20 )
+	GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "Browse" ) , 430 , 315 , 50 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_GetUserDataDir" )
-	$HCOPYDATA = GUICtrlCreateCheckbox ( LANG ( "GUI" , "CopyDataFromeSys" , "从系统中提取用户数据文件" ) , 20 , 340 , - 1 , 20 )
+	$HCOPYDATA = GUICtrlCreateCheckbox ( LANG ( "GUI" , "CopyDataFromeSys" , "Copy user data from your system" ) , 20 , 340 , - 1 , 20 )
 	If Not $LANGFILE Then
 	Else
 	EndIf
-	$HAPPUPDATE = GUICtrlCreateCheckbox ( LANG ( "GUI" , "NotifyMyBrowserUpdate" , "MyBrowser 发布新版时通知我" ) , 20 , 415 , - 1 , 20 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "NotifyMyBrowserUpdateTips" , "每24小时检查更新一次" ) )
+	$HAPPUPDATE = GUICtrlCreateCheckbox ( LANG ( "GUI" , "NotifyMyBrowserUpdate" , "Let me know if a new version of MyBrowser is available" ) , 20 , 415 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "NotifyMyBrowserUpdateTips" , "Check for updates every 24 hours" ) )
 	If $APPUPDATE = 1 Then
 		GUICtrlSetState ( $HAPPUPDATE , $GUI_CHECKED )
 	EndIf
-	$HRUNINBACKGROUND = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MyBrowserRunInBackground" , "MyBrowser 在后台运行直至浏览器退出" ) , 20 , 440 , - 1 , 20 )
+	$HRUNINBACKGROUND = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MyBrowserRunInBackground" , "Let MyBrowser run in the background until Browser exits" ) , 20 , 440 , - 1 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_RunInBackground" )
 	If $RUNINBACKGROUND = 1 Then
 		GUICtrlSetState ( $HRUNINBACKGROUND , $GUI_CHECKED )
 	EndIf
-	GUICtrlCreateTabItem ( LANG ( "GUI" , "TabAdvanced" , "高级" ) )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "ChromeCache" , "浏览器缓存" ) , 10 , 70 , 480 , 90 )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "PluginsDir" , "插件目录(Firefox)：" ) , 20 , 90 , 150 , 20 )
+	GUICtrlCreateTabItem ( LANG ( "GUI" , "TabAdvanced" , "Advanced" ) )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "ChromeCache" , "Browser cache" ) , 10 , 70 , 480 , 90 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "PluginsDir" , "Plug-in directory (Firefox):" ) , 20 , 90 , 150 , 20 )
 	$HPLUGINSDIR = GUICtrlCreateEdit ( $PLUGINSDIR , 130 , 85 , 290 , 20 , $ES_AUTOHSCROLL )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "PluginsDirTip" , "浏览器插件目录" ) & @CRLF & LANG ( "GUI" , "DefaultDir" , "空白=默认位置" ) )
-	$HGETPLUGINSDIR = GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "浏览" ) , 430 , 85 , 50 , 20 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "PluginsDirToTip" , "指定浏览器插件目录" ) )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "PluginsDirTip" , "Browser plug-in directory" ) & @CRLF & LANG ( "GUI" , "DefaultDir" , "blank=default position" ) )
+	$HGETPLUGINSDIR = GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "Browse" ) , 430 , 85 , 50 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "PluginsDirToTip" , "Specify browser plug-in directory" ) )
 	GUICtrlSetOnEvent ( - 1 , "GetPluginsDir" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "CacheDir" , "缓存位置：" ) , 20 , 115 , 150 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "CacheDir" , "Cache folder:" ) , 20 , 115 , 150 , 20 )
 	$HCACHEDIR = GUICtrlCreateEdit ( $CACHEDIR , 130 , 110 , 290 , 20 , $ES_AUTOHSCROLL )
-	Local $LANGCACHETIPS = LANG ( "GUI" , "ChromeCacheTips" , "浏览器缓存位置\n空白 = 默认路径\n支持%TEMP%等环境变量" )
+	Local $LANGCACHETIPS = LANG ( "GUI" , "ChromeCacheTips" , "Cache folder\nLeave empty to use default" )
 	GUICtrlSetTip ( - 1 , StringFormat ( $LANGCACHETIPS , 0 ) )
-	$HSELECTCACHEDIR = GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "浏览" ) , 430 , 110 , 50 , 20 )
+	$HSELECTCACHEDIR = GUICtrlCreateButton ( LANG ( "GUI" , "Browse" , "Browse" ) , 430 , 110 , 50 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_SelectCacheDir" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "CacheSize" , "缓存大小：" ) , 20 , 140 , 150 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "CacheSize" , "Cache size:" ) , 20 , 140 , 150 , 20 )
 	$HCACHESIZE = GUICtrlCreateEdit ( Round ( $CACHESIZE / 1024 / 1024 ) , 130 , 136 , 70 , 20 , $ES_AUTOHSCROLL )
-	Local $LANGCACHESIZETIPS = LANG ( "GUI" , "ChromeCacheSizeTips" , "缓存大小\n0 = 默认" )
+	Local $LANGCACHESIZETIPS = LANG ( "GUI" , "ChromeCacheSizeTips" , "Cache size\n0 = Default" )
 	GUICtrlSetTip ( - 1 , StringFormat ( $LANGCACHESIZETIPS , 0 ) )
 	GUICtrlCreateLabel ( " MB" , 200 , 140 , 35 , 20 )
-	$HCACHESIZESMART = GUICtrlCreateCheckbox ( LANG ( "GUI" , "AutoCacheSize" , " 自动控制缓存大小(Firefox)" ) , 230 , 135 , - 1 , 20 )
+	$HCACHESIZESMART = GUICtrlCreateCheckbox ( LANG ( "GUI" , "AutoCacheSize" , "Automatically control cache size (Firefox)" ) , 230 , 135 , - 1 , 20 )
 	If $CACHESIZESMART Then GUICtrlSetState ( - 1 , $GUI_CHECKED )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "CommandLine" , "浏览器启动参数：" ) , 20 , 180 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "CommandLine" , "Browser command line switches:" ) , 20 , 180 )
 	Local $LPARAMS = StringReplace ( $PARAMS , " --" , Chr ( 13 ) & Chr ( 10 ) & "--" )
 	$HPARAMS = GUICtrlCreateEdit ( $LPARAMS , 20 , 200 , 460 , 60 , BitOR ( $ES_WANTRETURN , $WS_VSCROLL , $ES_AUTOVSCROLL ) )
-	Local $LANGCOMMANDLINETIPS = LANG ( "GUI" , "CommandLineTips" , "Chrome 启动参数，每行写一个参数。\n支持%TEMP%等环境变量，\n特别地，%APP%代表 MyBrowser 所在目录。" )
+	Local $LANGCOMMANDLINETIPS = LANG ( "GUI" , "CommandLineTips" , "Browser command line switches\nEnvironment variables are supported,\nspecially %APP% represents the dir of MyBrowser." )
 	GUICtrlSetTip ( - 1 , StringFormat ( $LANGCOMMANDLINETIPS , 0 ) )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "NetworkSettings" , "网络设置" ) , 10 , 280 , 480 , 115 )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "ThreadsNum" , "下载线程数(1-10)：" ) , 20 , 310 , 130 , 20 )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "NetworkSettings" , "Network settings" ) , 10 , 280 , 480 , 115 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "ThreadsNum" , "Download threads:" ) , 20 , 310 , 130 , 20 )
 	$HDOWNLOADTHREADS = GUICtrlCreateInput ( $DOWNLOADTHREADS , 150 , 306 , 60 , 20 , $ES_NUMBER )
-	Local $LANGTHREADSTIPS = LANG ( "GUI" , "ThreadsTips" , "增减线程数可调节下载速度\n仅适用于下载chrome更新" )
+	Local $LANGTHREADSTIPS = LANG ( "GUI" , "ThreadsTips" , "Only apply to Chrome update" )
 	GUICtrlSetTip ( - 1 , StringFormat ( $LANGTHREADSTIPS , 0 ) )
 	GUICtrlSetOnEvent ( - 1 , "GUI_CheckThreadsNum" )
 	GUICtrlCreateUpdown ( $HDOWNLOADTHREADS )
 	GUICtrlSetLimit ( - 1 , 10 , 1 )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "ProxyType" , "代理类型：" ) , 20 , 340 , 130 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "ProxyType" , "Proxy type:" ) , 20 , 340 , 130 , 20 )
 	$HPROXYTYPE = GUICtrlCreateCombo ( "" , 150 , 336 , 120 , 20 , $CBS_DROPDOWNLIST )
 	GUICtrlSetOnEvent ( - 1 , "GUI_SetProxy" )
-	Local $LANGPROXYDIRECT = LANG ( "GUI" , "ProxyDirect" , "直接连接" )
-	Local $LANGPROXYIE = LANG ( "GUI" , "ProxyIE" , "跟随系统" )
+	Local $LANGPROXYDIRECT = LANG ( "GUI" , "ProxyDirect" , "No proxy" )
+	Local $LANGPROXYIE = LANG ( "GUI" , "ProxyIE" , "System proxy" )
 	If $PROXYTYPE = "DIRECT" Then
 		$SPROXYTYPE = $LANGPROXYDIRECT
 	ElseIf $PROXYTYPE = "SYSTEM" Then
@@ -1737,28 +1706,28 @@ Case Else
 		$SPROXYTYPE = "HTTP"
 	EndIf
 	GUICtrlSetData ( - 1 , $LANGPROXYDIRECT & "|" & $LANGPROXYIE & "|HTTP" , $SPROXYTYPE )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "ProxyServer" , "代理服务器：" ) , 20 , 370 , 130 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "ProxyServer" , "Proxy sever:" ) , 20 , 370 , 130 , 20 )
 	$HPROXYSEVER = GUICtrlCreateCombo ( "" , 150 , 366 , 120 , 20 )
 	GUICtrlSetData ( - 1 , "127.0.0.1" )
 	_GUICTRLCOMBOBOX_SETEDITTEXT ( $HPROXYSEVER , $PROXYSEVER )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "ProxyPort" , "代理端口：" ) , 290 , 370 , 80 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "ProxyPort" , "Proxy port:" ) , 290 , 370 , 80 , 20 )
 	$HPROXYPORT = GUICtrlCreateCombo ( "" , 370 , 366 , 80 , 20 )
 	GUICtrlSetData ( - 1 , "1080|10808|4411" )
 	_GUICTRLCOMBOBOX_SETEDITTEXT ( $HPROXYPORT , $PROXYPORT )
 	GUI_SETPROXY ( )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "chromium" , "Chromium设置" ) , 10 , 405 , 480 , 45 )
-	GUICtrlCreateButton ( LANG ( "GUI" , "setapion" , "导入GoogleAPI" ) , 20 , 422 , 140 , 22 )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "chromium" , "Chromium settings" ) , 10 , 405 , 480 , 45 )
+	GUICtrlCreateButton ( LANG ( "GUI" , "setapion" , "Import GoogleAPI" ) , 20 , 422 , 140 , 22 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_setapion" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setapionTips" , "导入GoogleAPI密钥Chromium才能登录谷歌账号" ) )
-	GUICtrlCreateButton ( LANG ( "GUI" , "setapino" , "清除GoogleAPI提示" ) , 180 , 422 , 140 , 22 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setapionTips" , "Import GoogleAPI key Chromium to login Google account" ) )
+	GUICtrlCreateButton ( LANG ( "GUI" , "setapino" , "Clear GoogleAPI prompt" ) , 180 , 422 , 140 , 22 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_setapino" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setapinoTips" , "不导入GoogleAPI密钥只清除缺少GoogleAPI密钥提示" ) )
-	GUICtrlCreateButton ( LANG ( "GUI" , "setapioff" , "清除GoogleAPI" ) , 340 , 422 , 140 , 22 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setapinoTips" , "Do not import GoogleAPI key, only clear missing GoogleAPI key prompt" ) )
+	GUICtrlCreateButton ( LANG ( "GUI" , "setapioff" , "Clear GoogleAPI" ) , 340 , 422 , 140 , 22 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_setapioff" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setapioffTips" , "缺少GoogleAPI密钥会导致Chromium不能登录谷歌账号" ) )
-	GUICtrlCreateTabItem ( LANG ( "GUI" , "FuZhu" , "辅助" ) )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "StartWithChrome" , "浏览器启动时运行：" ) , 20 , 80 , - 1 , 20 )
-	$HEXAPPAUTOEXIT = GUICtrlCreateCheckbox ( LANG ( "GUI" , "QuitOnChromeExit" , " 浏览器退出后自动关闭*" ) , 240 , 75 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setapioffTips" , "Missing GoogleAPI key will prevent Chromium from logging into Google Account" ) )
+	GUICtrlCreateTabItem ( LANG ( "GUI" , "FuZhu" , "Auxiliary" ) )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "StartWithChrome" , "Apps start with Browser:" ) , 20 , 80 , - 1 , 20 )
+	$HEXAPPAUTOEXIT = GUICtrlCreateCheckbox ( LANG ( "GUI" , "QuitOnChromeExit" , "Quit on Browser exit*" ) , 240 , 75 , - 1 , 20 )
 	If $EXAPPAUTOEXIT = 1 Then
 		GUICtrlSetState ( $HEXAPPAUTOEXIT , $GUI_CHECKED )
 	EndIf
@@ -1766,23 +1735,23 @@ Case Else
 	If $EXAPP <> "" Then
 		GUICtrlSetData ( - 1 , StringReplace ( $EXAPP , "||" , @CRLF ) & @CRLF )
 	EndIf
-	Local $LANGEXAPPSTIPS = LANG ( "GUI" , "ExAppsTips" , "支持批处理、vbs文件等，\n如需启动参数，可添加在程序路径之后。" )
+	Local $LANGEXAPPSTIPS = LANG ( "GUI" , "ExAppsTips" , "Apps start with Browser\nBatch files, vbs files are also supported." )
 	GUICtrlSetTip ( - 1 , StringFormat ( $LANGEXAPPSTIPS , 0 ) )
-	GUICtrlCreateButton ( LANG ( "GUI" , "AddApp" , "添加" ) , 440 , 100 , 40 , 20 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "AddAppTips" , "添加外部程序" ) )
+	GUICtrlCreateButton ( LANG ( "GUI" , "AddApp" , "Add" ) , 440 , 100 , 40 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "AddAppTips" , "Add external app" ) )
 	GUICtrlSetOnEvent ( - 1 , "GUI_AddExApp" )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "RunOnChromeExit" , "浏览器退出后运行*：" ) , 20 , 170 , - 1 , 20 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "RunOnChromeExit" , "Apps run on Browser exit*:" ) , 20 , 170 , - 1 , 20 )
 	$HEXAPP2 = GUICtrlCreateEdit ( "" , 20 , 190 , 410 , 50 , BitOR ( $ES_WANTRETURN , $WS_VSCROLL , $ES_AUTOVSCROLL ) )
 	If $EXAPP2 <> "" Then
 		GUICtrlSetData ( - 1 , StringReplace ( $EXAPP2 , "||" , @CRLF ) & @CRLF )
 	EndIf
-	Local $LANGEXAPPS2TIPS = LANG ( "GUI" , "ExApps2Tips" , "支持批处理、vbs文件等，\n如需启动参数，可添加在程序路径之后。" )
+	Local $LANGEXAPPS2TIPS = LANG ( "GUI" , "ExApps2Tips" , "Apps run on Browser exit\nBatch files, vbs files are also supported." )
 	GUICtrlSetTip ( - 1 , StringFormat ( $LANGEXAPPS2TIPS , 0 ) )
-	GUICtrlCreateButton ( LANG ( "GUI" , "AddApp" , "添加" ) , 440 , 190 , 40 , 20 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "AddAppTips" , "添加外部程序" ) )
+	GUICtrlCreateButton ( LANG ( "GUI" , "AddApp" , "Add" ) , 440 , 190 , 40 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "AddAppTips" , "Add external app" ) )
 	GUICtrlSetOnEvent ( - 1 , "GUI_AddExApp2" )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "Bosskey" , "老板键*" ) , 10 , 250 , 480 , 90 )
-	GUICtrlCreateLabel ( LANG ( "GUI" , "Hotkey" , "键盘：" ) , 20 , 280 , 110 , 20 )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "Bosskey" , "Boss key*" ) , 10 , 250 , 480 , 90 )
+	GUICtrlCreateLabel ( LANG ( "GUI" , "Hotkey" , "Keyboard:" ) , 20 , 280 , 110 , 20 )
 	$HBOSSKEY = GUICtrlCreateInput ( "" , 130 , 276 , 140 , 20 )
 	Local $KEY = StringRegExpReplace ( $BOSSKEY , "[!+#^]+" , "" )
 	Local $KEY1
@@ -1807,11 +1776,11 @@ Case Else
 		$KEY = $KEY1 & " + " & $KEY
 		GUICtrlSetData ( $HBOSSKEY , $KEY )
 	EndIf
-	Local $MBUTTON = LANG ( "GUI" , "MiddleButton" , "中键" )
-	Local $RBUTTON = LANG ( "GUI" , "RightButton" , "右键" )
-	Local $DBCLICK = LANG ( "GUI" , "DoubleClick" , "双击" )
-	Local $DRAGDROP = LANG ( "GUI" , "DragDrop" , "拖拽" )
-	$HBOSSKEYM = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MouseClick" , "鼠标：" ) , 20 , 306 , 110 , 20 )
+	Local $MBUTTON = LANG ( "GUI" , "MiddleButton" , "Middle button" )
+	Local $RBUTTON = LANG ( "GUI" , "RightButton" , "Right button" )
+	Local $DBCLICK = LANG ( "GUI" , "DoubleClick" , "Double click" )
+	Local $DRAGDROP = LANG ( "GUI" , "DragDrop" , "Drag & drop" )
+	$HBOSSKEYM = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MouseClick" , "Mouse:" ) , 20 , 306 , 110 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "Gui_EventMouseClick" )
 	$HBOSSKEYM1 = GUICtrlCreateCombo ( "" , 130 , 306 , 140 , 20 , $CBS_DROPDOWNLIST )
 	$HBOSSKEYM2 = GUICtrlCreateCombo ( "" , 290 , 306 , 140 , 20 , $CBS_DROPDOWNLIST )
@@ -1837,24 +1806,24 @@ Case Else
 	$DICKEYS = CREATEKEYSDIC ( )
 	$HFUNCHOTKEY = DllCallbackRegister ( "GUI_EventHotkey" , "lresult" , "hwnd;uint;wparam;lparam" )
 	$HWNDPROC = _WINAPI_SETWINDOWLONG ( GUICtrlGetHandle ( $HBOSSKEY ) , $GWL_WNDPROC , DllCallbackGetPtr ( $HFUNCHOTKEY ) )
-	$HHIDE2TRAY = GUICtrlCreateCheckbox ( LANG ( "GUI" , "Hide2Tray" , " 隐藏到系统托盘" ) , 290 , 276 , - 1 , 20 )
+	$HHIDE2TRAY = GUICtrlCreateCheckbox ( LANG ( "GUI" , "Hide2Tray" , "Hide to system tray" ) , 290 , 276 , - 1 , 20 )
 	If $HIDE2TRAY Then
 		GUICtrlSetState ( $HHIDE2TRAY , $GUI_CHECKED )
 	EndIf
-	GUICtrlCreateGroup ( LANG ( "GUI" , "Tab" , "标签页*" ) , 10 , 346 , 480 , 110 )
-	$HHOOKBOX = GUICtrlCreateCheckbox ( LANG ( "GUI" , "HookBox" , "启用Hook" ) , 20 , 366 , - 1 , 20 )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "Tab" , "Tab*" ) , 10 , 346 , 480 , 110 )
+	$HHOOKBOX = GUICtrlCreateCheckbox ( LANG ( "GUI" , "HookBox" , "Enable Hook" ) , 20 , 366 , - 1 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "Gui_HookBox" )
-	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "HookBoxTip" , "1.hook.dll能实现""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""、""保留最后一个标签页""和""老板键""功能，\n前四个功能对72及以上版本chrome核浏览器无效\n2.""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""的设置同时对TabPlus和Hook生效" ) ) )
-	$HTABPLUS = GUICtrlCreateCheckbox ( LANG ( "GUI" , "TabPlus" , "启用TabPlus" ) , 240 , 366 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "HookBoxTip" , "1.hook.dll can implement ""Double click to close the tab"", ""Right-click to close the tab"", ""Mouse wheel switch tab"", ""Keep the last tab"" and ""boss key"", the first four functions are 72 Chrome browsers of versions above are not valid \n2. The settings of ""Double click to close the tab"", ""Right-click to close the tab"", and ""Scroll wheel switch tab"" are effective for both TabPlus and Hook" ) ) )
+	$HTABPLUS = GUICtrlCreateCheckbox ( LANG ( "GUI" , "TabPlus" , "Enable TabPlus" ) , 240 , 366 , - 1 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "Gui_TabPlus" )
-	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "TabPlusTip" , "1.TabPlus能实现""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""功能\n2.""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""的设置同时对TabPlus和Hook生效" ) ) )
-	$HDOUBLECLICK2CLOSETAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "DoubleClick2CloseTab" , "双击关闭标签页" ) , 20 , 396 , - 1 , 20 )
-	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "DoubleClick2CloseTabTips" , "和WGesture、StrokesPlus等有冲突" ) ) )
-	$HRIGHTCLICK2CLOSETAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "RightClick2CloseTab" , "右键关闭标签页" ) , 20 , 426 , - 1 , 20 )
-	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "RightClick2CloseTabTips" , "Shift+右键或1+右键可显示右键菜单" ) ) )
-	$HMOUSE2SWITCHTAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "Mouse2SwitchTab" , "滚轮切换标签页" ) , 240 , 396 , - 1 , 20 )
-	$HKEEPLASTTAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "KeepLastTab" , "保留最后一个标签页" ) , 240 , 426 , - 1 , 20 )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "KeepLastTabTips" , "对Chromium核72及以上版本无效" ) )
+	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "TabPlusTip" , "1.TabPlus can implement the functions of ""Double click to close the tab"", ""Right-click to close the tab"", ""Scroll wheel to switch the tab"" \n2. ""Double click to close the tab"", ""Right-click to close the tab"", ""Scroll wheel to switch the tab"" Settings take effect for both TabPlus and Hook" ) ) )
+	$HDOUBLECLICK2CLOSETAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "DoubleClick2CloseTab" , "Double click to close tab" ) , 20 , 396 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "DoubleClick2CloseTabTips" , "Conflicts with WGesture, StrokesPlus, etc." ) ) )
+	$HRIGHTCLICK2CLOSETAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "RightClick2CloseTab" , "Right click to close tab" ) , 20 , 426 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , StringFormat ( LANG ( "GUI" , "RightClick2CloseTabTips" , "1.Shift + right to display the right-click menu \n 2.Conflicts with Mouseinc, WGesture, etc." ) ) )
+	$HMOUSE2SWITCHTAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "Mouse2SwitchTab" , "Mouse wheel to switch tabs" ) , 240 , 396 , - 1 , 20 )
+	$HKEEPLASTTAB = GUICtrlCreateCheckbox ( LANG ( "GUI" , "KeepLastTab" , "Keep last tab" ) , 240 , 426 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "KeepLastTabTips" , "Not valid for Chromium core 72 and above" ) )
 	If StringInStr ( $MOUSECLICK2CLOSETAB , $AU3_LDCLICK ) Then
 		GUICtrlSetState ( $HDOUBLECLICK2CLOSETAB , $GUI_CHECKED )
 	EndIf
@@ -1894,14 +1863,14 @@ Case Else
 	If GUICtrlRead ( $HRIGHTCLICK2CLOSETAB ) = $GUI_UNCHECKED Then $RIGHTCLICK2CLOSETAB2 = "unCheck"
 	If GUICtrlRead ( $HMOUSE2SWITCHTAB ) = $GUI_CHECKED Then $MOUSE2SWITCHTAB2 = "Check"
 	If GUICtrlRead ( $HMOUSE2SWITCHTAB ) = $GUI_UNCHECKED Then $MOUSE2SWITCHTAB2 = "unCheck"
-	GUICtrlCreateTabItem ( LANG ( "GUI" , "kuozhan" , "扩展" ) )
-	GUICtrlCreateGroup ( LANG ( "GUI" , "MouseInc" , "MouseInc鼠标手势" ) , 10 , 130 , 480 , 50 )
-	$AMOUSEINC = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MouseIncA" , "MouseInc鼠标手势" ) , 50 , 150 , - 1 , 20 )
+	GUICtrlCreateTabItem ( LANG ( "GUI" , "kuozhan" , "Extension" ) )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "MouseInc" , "MouseInc mouse gesture" ) , 10 , 130 , 480 , 50 )
+	$AMOUSEINC = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MouseIncA" , "MouseInc mouse gesture" ) , 50 , 150 , - 1 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "Gui_EventMouseInc" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "MouseIncATips" , "和[右键关闭标签页]有冲突但不影响使用" ) )
-	$BMOUSEINC = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MouseIncB" , "MouseInc随浏览器关闭" ) , 300 , 150 , - 1 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "MouseIncATips" , "conflicts with [right-click to close tab] but does not affect usage" ) )
+	$BMOUSEINC = GUICtrlCreateCheckbox ( LANG ( "GUI" , "MouseIncB" , "MouseInc closes with browser" ) , 300 , 150 , - 1 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "Gui_EventMouseInc" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "MouseIncBTips" , "需重启浏览器或MyBrowser才生效" ) )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "MouseIncBTips" , "Browser restart or MyBrowser is required to take effect" ) )
 	If $MOUSEINCA = 1 Then
 		GUICtrlSetState ( $AMOUSEINC , $GUI_CHECKED )
 		If $MOUSEINCB = 1 Then
@@ -1913,19 +1882,19 @@ Case Else
 		GUICtrlSetState ( $AMOUSEINC , $GUI_UNCHECKED )
 		GUICtrlSetState ( $BMOUSEINC , $GUI_DISABLE )
 	EndIf
-	GUICtrlCreateGroup ( LANG ( "GUI" , "GreenChrome" , "GreenChrome设置" ) , 10 , 70 , 480 , 50 )
-	$SETGC = GUICtrlCreateButton ( LANG ( "GUI" , "setgcon" , "注入GreenChrome" ) , 20 , 90 , 140 , 20 )
+	GUICtrlCreateGroup ( LANG ( "GUI" , "GreenChrome" , "GreenChrome settings" ) , 10 , 70 , 480 , 50 )
+	$SETGC = GUICtrlCreateButton ( LANG ( "GUI" , "setgcon" , "Inject GreenChrome" ) , 20 , 90 , 140 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_setgc" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setgconTips" , "释放并注入GreenChrome" ) )
-	$GCSETTING = GUICtrlCreateButton ( LANG ( "GUI" , "gcsetting" , "配置GreenChrome" ) , 180 , 90 , 140 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "setgconTips" , "Release and inject GreenChrome" ) )
+	$GCSETTING = GUICtrlCreateButton ( LANG ( "GUI" , "gcsetting" , "Config GreenChrome" ) , 180 , 90 , 140 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_gcsetting" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "gcsettingTips" , "打开GreenChrome配置文件" ) )
-	$GCAUTOSET = GUICtrlCreateCheckbox ( LANG ( "GUI" , "AutoSet" , "自动注入" ) , 340 , 90 , 140 , 20 )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "gcsettingTips" , "Open GreenChrome profile" ) )
+	$GCAUTOSET = GUICtrlCreateCheckbox ( LANG ( "GUI" , "AutoSet" , "Automatic inject" ) , 340 , 90 , 140 , 20 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_GCAutoSet" )
-	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "AutoSetTips" , "浏览器更新后自动注入" ) )
+	GUICtrlSetTip ( - 1 , LANG ( "GUI" , "AutoSetTips" , "Automatically injected after browser update" ) )
 	If $GREENCHROME = 1 Then
-		GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "解除GreenChrome" ) )
-		GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "解除并删除GreenChrome" ) )
+		GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "Detach GreenChrome" ) )
+		GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "Detach and delete GreenChrome" ) )
 		GUICtrlSetState ( $SETCPP , $GUI_DISABLE )
 	Else
 		GUICtrlSetState ( $GCSETTING , $GUI_DISABLE )
@@ -1934,8 +1903,8 @@ Case Else
 		GUICtrlSetState ( $GCAUTOSET , $GUI_CHECKED )
 	EndIf
 	If $CHROMEPLUSPLUS = 1 Then
-		GUICtrlSetData ( $SETCPP , LANG ( "GUI" , "setcppoff" , "解除Chrome++" ) )
-		GUICtrlSetTip ( $SETCPP , LANG ( "GUI" , "setcppoffTips" , "解除并删除Chrome++" ) )
+		GUICtrlSetData ( $SETCPP , LANG ( "GUI" , "setcppoff" , "Detach Chrome++" ) )
+		GUICtrlSetTip ( $SETCPP , LANG ( "GUI" , "setcppoffTips" , "Detach and delete Chrome++" ) )
 		GUICtrlSetState ( $SETGC , $GUI_DISABLE )
 	Else
 		GUICtrlSetState ( $CPPSETTINGTIPS , $GUI_DISABLE )
@@ -1946,18 +1915,18 @@ Case Else
 	EndIf
 	GUICtrlCreateTabItem ( "" )
 	$HPROGRESS1 = GUICtrlCreateProgress ( 0 , 504 , 500 , 5 )
-	$HSETTINGSOK = GUICtrlCreateButton ( LANG ( "GUI" , "OK" , "确定" ) , 260 , 471 , 70 , 25 )
+	$HSETTINGSOK = GUICtrlCreateButton ( LANG ( "GUI" , "OK" , "OK" ) , 260 , 471 , 70 , 25 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_SettingsOK" )
 	If ( ( StringInStr ( $BROWSERTYPE , "Firefox" ) And Not FileExists ( $CHROMEDIR & "\firefox.exe" ) ) Or ( StringInStr ( $BROWSERTYPE , "Vivaldi" ) And Not FileExists ( $CHROMEDIR & "\vivaldi.exe" ) ) Or ( StringInStr ( $BROWSERTYPE , "Cent" ) And Not FileExists ( $CHROMEDIR & "\chrome.exe" ) ) ) Then
 		GUICtrlSetState ( - 1 , $GUI_DISABLE )
 	Else
 		GUICtrlSetState ( - 1 , $GUI_FOCUS )
 	EndIf
-	GUICtrlCreateButton ( LANG ( "GUI" , "Cancel" , "取消" ) , 340 , 471 , 70 , 25 )
+	GUICtrlCreateButton ( LANG ( "GUI" , "Cancel" , "Cancel" ) , 340 , 471 , 70 , 25 )
 	GUICtrlSetOnEvent ( - 1 , "ExitApp" )
-	$HSETTINGSAPPLY = GUICtrlCreateButton ( LANG ( "GUI" , "Apply" , "应用" ) , 420 , 471 , 70 , 25 )
+	$HSETTINGSAPPLY = GUICtrlCreateButton ( LANG ( "GUI" , "Apply" , "Apply" ) , 420 , 471 , 70 , 25 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_SettingsApply" )
-	$LANGSETTINGSTIPS = StringFormat ( LANG ( "GUI" , "SettingsTips" , "双击软件目录下的 ""%s.vbs"" 文件可显示此窗口" ) , $APPNAME )
+	$LANGSETTINGSTIPS = StringFormat ( LANG ( "GUI" , "SettingsTips" , "Double click ""%s.vbs"" will show this window again" ) , $APPNAME )
 	$HSTAUSBAR = _GUICTRLSTATUSBAR_CREATE ( $HSETTINGS , - 1 , $LANGSETTINGSTIPS )
 	Opt ( "ExpandEnvStrings" , 1 )
 	FileChangeDir ( @ScriptDir )
@@ -2055,7 +2024,7 @@ Func GUI_HOOKBOX ( )
 		GUICtrlSetState ( $HMOUSE2SWITCHTAB , $GUI_ENABLE )
 		Return
 	EndIf
-	$LANGHOOKBOX = LANG ( "GUI" , "HookBoxTips" , "说明：\n\n1. hook.dll能实现""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""、""保留最后一个标签页""和""老板键""功能，前四个功能对72及以上版本chrome核浏览器无效；\n2.""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""的设置同时对TabPlus和Hook生效。\n\n确定要取消此选项吗？" )
+	$LANGHOOKBOX = LANG ( "GUI" , "HookBoxTips" , "Description: \n\n1. Hook.dll can implement ""Double click to close tab"", ""Right-click to close tab"", ""Mouse wheel switch tab"", ""Keep last tab"" and ""boss key"" functions, the first four Features are not valid for Chrome core browsers 72 and above; \n2. The settings of ""Double click to close the tab"", ""Right-click to close the tab"", and ""Scroll wheel to switch tabs"" are effective for both TabPlus and Hook. \n\nAre you sure you want to cancel this option?" )
 	$MSG = MsgBox ( 36 + 256 , "MyBrowser" , StringFormat ( $LANGHOOKBOX , 0 ) , 0 , $HSETTINGS )
 	If $MSG = 6 Then
 		GUICtrlSetState ( $HKEEPLASTTAB , $GUI_DISABLE )
@@ -2078,7 +2047,7 @@ Func GUI_TABPLUS ( )
 		GUICtrlSetState ( $HMOUSE2SWITCHTAB , $GUI_ENABLE )
 		Return
 	EndIf
-	$LANGTABPLUS = LANG ( "GUI" , "TabPlusTips" , "说明：\n\n1. TabPlus能实现""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""功能；\n2.""双击关闭标签页""、""右键关闭标签页""、""滚轮切换标签页""的设置同时对TabPlus和Hook生效。\n\n确定要取消此选项吗？" )
+	$LANGTABPLUS = LANG ( "GUI" , "TabPlusTips" , "Note: \n\n1. TabPlus can implement the functions of ""Double click to close the tab"", ""Right-click to close the tab"", ""Scroll wheel switch tab""; \n2. The setting of ""Scroll Wheel Switch Tab"" is effective for both TabPlus and Hook. \n\nAre you sure you want to cancel this option?" )
 	$MSG = MsgBox ( 36 + 256 , "MyBrowser" , StringFormat ( $LANGTABPLUS , 0 ) , 0 , $HSETTINGS )
 	If $MSG = 6 Then
 		If GUICtrlRead ( $HHOOKBOX ) = $GUI_UNCHECKED Then
@@ -2096,7 +2065,7 @@ Func GUI_SETGC ( )
 		$GREENCHROMEDLL = $CHROMEDIR & "\GreenChrome.dll"
 		$GREENCHROMEINI = $CHROMEDIR & "\GreenChrome.ini"
 		$SETDLL = $CHROMEDIR & "\setdll.exe"
-		If GUICtrlRead ( $SETGC ) = StringFormat ( LANG ( "GUI" , "setgcon" , "注入GreenChrome" ) ) Then
+		If GUICtrlRead ( $SETGC ) = StringFormat ( LANG ( "GUI" , "setgcon" , "Inject GreenChrome" ) ) Then
 			If _WINAPI_GETBINARYTYPE ( $CHROMEPATH ) Then
 				Switch @extended
 				Case $SCS_32BIT_BINARY
@@ -2127,8 +2096,8 @@ Func GUI_SETGC ( )
 				EndIf
 				FileDelete ( $CHROMEDIR & "\" & $CHROMEEXE & "~" )
 				IniWrite ( $INIFILE , "Settings" , "GreenChrome" , 1 )
-				GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "解除GreenChrome" ) )
-				GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "解除并删除GreenChrome" ) )
+				GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "Detach GreenChrome" ) )
+				GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "Detach and delete GreenChrome" ) )
 				GUICtrlSetState ( $GCSETTING , $GUI_ENABLE )
 				GUICtrlSetState ( $SETCPP , $GUI_DISABLE )
 				GUICtrlSetState ( $CPPAUTOSET , $GUI_UNCHECKED )
@@ -2143,7 +2112,7 @@ Func GUI_SETGC ( )
 				MsgBox ( 64 , "MyBrowser" , $INJECTGC3 , 0 , $HSETTINGS )
 			EndIf
 			FileDelete ( $SETDLL )
-		ElseIf GUICtrlRead ( $SETGC ) = StringFormat ( LANG ( "GUI" , "setgcoff" , "解除GreenChrome" ) ) Then
+		ElseIf GUICtrlRead ( $SETGC ) = StringFormat ( LANG ( "GUI" , "setgcoff" , "Detach GreenChrome" ) ) Then
 			If _WINAPI_GETBINARYTYPE ( $CHROMEPATH ) Then
 				Switch @extended
 				Case $SCS_32BIT_BINARY
@@ -2175,8 +2144,8 @@ Func GUI_SETGC ( )
 				FileDelete ( $GREENCHROMEDLL )
 				If FileExists ( $GREENCHROMEINI ) Then FileDelete ( $GREENCHROMEINI )
 				IniWrite ( $INIFILE , "Settings" , "GreenChrome" , 0 )
-				GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcon" , "注入GreenChrome" ) )
-				GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgconTips" , "释放并注入GreenChrome" ) )
+				GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcon" , "Inject GreenChrome" ) )
+				GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgconTips" , "Release and inject GreenChrome" ) )
 				GUICtrlSetState ( $GCSETTING , $GUI_DISABLE )
 				GUICtrlSetState ( $SETCPP , $GUI_ENABLE )
 				GUICtrlSetState ( $CPPAUTOSET , $GUI_ENABLE )
@@ -2242,15 +2211,15 @@ Func GUI_SETAPION ( )
 	; The upstream build shipped a Google API key, OAuth client id and client secret
 	; as literals and wrote them into the user environment with setx. Redistributing
 	; someone else's credential is not something this fork does.
-	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "GoogleApiRemoved" , "此版本不内置 Google API 密钥。如需使用，请自行设置环境变量 GOOGLE_API_KEY、GOOGLE_DEFAULT_CLIENT_ID 与 GOOGLE_DEFAULT_CLIENT_SECRET。" ) , 0 , $HSETTINGS )
+	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "GoogleApiRemoved" , "This build does not include Google API credentials. Set GOOGLE_API_KEY, GOOGLE_DEFAULT_CLIENT_ID and GOOGLE_DEFAULT_CLIENT_SECRET yourself if you need them." ) , 0 , $HSETTINGS )
 EndFunc
 Func GUI_SETAPINO ( )
 	_RUNDOS ( "setx GOOGLE_API_KEY no" & "&setx GOOGLE_DEFAULT_CLIENT_ID no" & "&setx GOOGLE_DEFAULT_CLIENT_SECRET no" )
-	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "qingchutishi" , "清除GoogleAPI密钥提示成功" ) , 0 , $HSETTINGS )
+	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "qingchutishi" , "Clear GoogleAPI key prompt successfully" ) , 0 , $HSETTINGS )
 EndFunc
 Func GUI_SETAPIOFF ( )
 	_RUNDOS ( "wmic ENVIRONMENT where " & """" & "name='GOOGLE_API_KEY'" & """" & " delete" & "&wmic ENVIRONMENT where " & """" & "name='GOOGLE_DEFAULT_CLIENT_ID'" & """" & " delete" & "&wmic ENVIRONMENT where " & """" & "name='GOOGLE_DEFAULT_CLIENT_SECRET'" & """" & " delete" )
-	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "qingchutishi" , "清除GoogleAPI密钥成功" ) , 0 , $HSETTINGS )
+	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "qingchutishi" , "Clear GoogleAPI key prompt successfully" ) , 0 , $HSETTINGS )
 EndFunc
 Func GUI_EVENTHOTKEY ( $HWND , $IMSG , $IWPARAM , $ILPARAM )
 	Switch $IMSG
@@ -2332,28 +2301,7 @@ Func GUI_LANGSUPPORT ( )
 	EndIf
 EndFunc
 Func GUI_LANGUAGEEVENT ( )
-	GUI_SAVELANG ( )
-	If $LANGUAGE = "zh-CN" Then
-		$LANGSTR = "语言设置将在重启 MyBrowser 后生效！"
-	ElseIf $LANGUAGE = "zh-TW" Then
-		$LANGSTR = "語言設置將在重啟 MyBrowser 後生效！"
-	Else
-		$LANGSTR = "MyBrowser will restart to apply new language!"
-	EndIf
-	MsgBox ( 64 , "MyBrowser" , $LANGSTR )
-	If $ISUPDATING Then Return
-	Local $AWINPOS = WinGetPos ( $HSETTINGS )
-	If IsArray ( $AWINPOS ) Then
-		IniWrite ( $INIFILE , "Window" , "SettingsX" , $AWINPOS [ 0 ] )
-		IniWrite ( $INIFILE , "Window" , "SettingsY" , $AWINPOS [ 1 ] )
-	EndIf
-	GUIDelete ( $HSETTINGS )
-	If @Compiled Then
-		ShellExecute ( @ScriptName , "-Set" , @ScriptDir )
-	Else
-		ShellExecute ( @AutoItExe , """" & @ScriptFullPath & """ -Set" , @ScriptDir )
-	EndIf
-	Exit
+	; The interface is English only, so there is nothing to switch.
 EndFunc
 Func GUI_SAVELANG ( )
 	; Kept so an older ini still has something to call. The interface is English only.
@@ -2361,8 +2309,8 @@ Func GUI_SAVELANG ( )
 	IniWrite ( $INIFILE , "Settings" , "Language" , $LANGUAGE )
 EndFunc
 Func GUI_SETPROXY ( )
-	Local $LANGPROXYDIRECT = LANG ( "GUI" , "ProxyDirect" , "直接连接" )
-	Local $LANGPROXYIE = LANG ( "GUI" , "ProxyIE" , "跟随系统" )
+	Local $LANGPROXYDIRECT = LANG ( "GUI" , "ProxyDirect" , "No proxy" )
+	Local $LANGPROXYIE = LANG ( "GUI" , "ProxyIE" , "System proxy" )
 	Local $PTYPE = GUICtrlRead ( $HPROXYTYPE )
 	If $PTYPE = $LANGPROXYDIRECT Then
 		$PROXYTYPE = "DIRECT"
@@ -2397,7 +2345,7 @@ Func GUI_EVENTX86 ( )
 EndFunc
 Func GUI_ADDEXAPP ( )
 	Local $PATH
-	$PATH = FileOpenDialog ( LANG ( "GUI" , "ChooseExApp" , "选择外部程序" ) , @ScriptDir , "All files (*.*)" , 1 + 2 , "" , $HSETTINGS )
+	$PATH = FileOpenDialog ( LANG ( "GUI" , "ChooseExApp" , "Choose external app" ) , @ScriptDir , "All files (*.*)" , 1 + 2 , "" , $HSETTINGS )
 	If $PATH = "" Then Return
 	$PATH = RELATIVEPATH ( $PATH )
 	$EXAPP = GUICtrlRead ( $HEXAPP ) & $PATH & @CRLF
@@ -2405,7 +2353,7 @@ Func GUI_ADDEXAPP ( )
 EndFunc
 Func GUI_ADDEXAPP2 ( )
 	Local $PATH
-	$PATH = FileOpenDialog ( LANG ( "GUI" , "ChooseExApp" , "选择外部程序" ) , @ScriptDir , "All files (*.*)" , 1 + 2 , "" , $HSETTINGS )
+	$PATH = FileOpenDialog ( LANG ( "GUI" , "ChooseExApp" , "Choose external app" ) , @ScriptDir , "All files (*.*)" , 1 + 2 , "" , $HSETTINGS )
 	If $PATH = "" Then Return
 	$PATH = RELATIVEPATH ( $PATH )
 	$EXAPP2 = GUICtrlRead ( $HEXAPP2 ) & $PATH & @CRLF
@@ -2415,14 +2363,14 @@ Func GUI_RUNINBACKGROUND ( )
 	If GUICtrlRead ( $HRUNINBACKGROUND ) = $GUI_CHECKED Then
 		Return
 	EndIf
-	$LANGRUNBACKGROUNDTIPS = LANG ( "GUI" , "RunBackgroundTips" , "如果您不勾选该选项，请注意以下几点：\n\n1. 将浏览器锁定到任务栏或设为默认浏览器后，需再运行一次 MyBrowser 才能生效；\n2. MyBrowser 设置界面中带“*”符号的功能将无法实现。\n\n确定要取消此选项吗？" )
+	$LANGRUNBACKGROUNDTIPS = LANG ( "GUI" , "RunBackgroundTips" , "If you uncheck this item you should be aware that:\n\n1. Restart MyBrowser after pinning Browser to taskbar or setting Browser as default browser.\n2. Functions followed by ""*"" will not work.\n\nAre you sure you want to uncheck this item?" )
 	$MSG = MsgBox ( 36 + 256 , "MyBrowser" , StringFormat ( $LANGRUNBACKGROUNDTIPS , 0 ) , 0 , $HSETTINGS )
 	If $MSG <> 6 Then
 		GUICtrlSetState ( $HRUNINBACKGROUND , $GUI_CHECKED )
 	EndIf
 EndFunc
 Func GUI_GETCHROMEPATH ( )
-	$SCHROMEPATH = FileOpenDialog ( LANG ( "GUI" , "ChooseChromeExe" , "选择浏览器主程序" ) , @ScriptDir , "Executable files (*.exe)|All files (*.*)" , 2 , "" , $HSETTINGS )
+	$SCHROMEPATH = FileOpenDialog ( LANG ( "GUI" , "ChooseChromeExe" , "Choose Browser executable" ) , @ScriptDir , "Executable files (*.exe)|All files (*.*)" , 2 , "" , $HSETTINGS )
 	If $SCHROMEPATH = "" Then Return
 	Local $CHROMEDLL
 	SPLITPATH ( $SCHROMEPATH , $CHROMEDIR , $CHROMEEXE )
@@ -2441,7 +2389,7 @@ Func GUI_GETCHROMEPATH ( )
 	GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 EndFunc
 Func GUI_GETUSERDATADIR ( )
-	Local $SUSERDATADIR = FileSelectFolder ( LANG ( "GUI" , "ChooseDataDir" , "选择一个文件夹用来保存用户数据文件" ) , "" , 1 + 4 , @ScriptDir & "\Data" , $HSETTINGS )
+	Local $SUSERDATADIR = FileSelectFolder ( LANG ( "GUI" , "ChooseDataDir" , "Choose a folder for user data" ) , "" , 1 + 4 , @ScriptDir & "\Data" , $HSETTINGS )
 	If $SUSERDATADIR <> "" Then
 		$USERDATADIR = RELATIVEPATH ( $SUSERDATADIR )
 		GUICtrlSetData ( $HUSERDATADIR , $USERDATADIR )
@@ -2450,10 +2398,10 @@ EndFunc
 Func GUI_COPYCHROMEFROMSYSTEM ( )
 	$CHROMEPATH = GUICtrlRead ( $HCHROMEPATH )
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
-	$LANGCLOSECHROMETIPS = LANG ( "GUI" , "CloseChromeTips" , "请关闭浏览器以便完成更新。\n是否强制关闭？" )
+	$LANGCLOSECHROMETIPS = LANG ( "GUI" , "CloseChromeTips" , "Please close Browser to finish update.\nDo you want to close Browser now?" )
 	$CHROMEISRUNNING = CHROMEISRUNNING ( $CHROMEPATH , StringFormat ( $LANGCLOSECHROMETIPS , 0 ) )
 	If $CHROMEISRUNNING Then Return
-	$LANGCOPYCHROMEFROMSYS = LANG ( "GUI" , "CopyChromeFromSys" , "正在复制浏览器程序文件..." )
+	$LANGCOPYCHROMEFROMSYS = LANG ( "GUI" , "CopyChromeFromSys" , "Copying browser program files ..." )
 	_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGCOPYCHROMEFROMSYS )
 	SplashTextOn ( "MyBrowser" , $LANGCOPYCHROMEFROMSYS , 300 , 100 )
 	FileCopy ( $DEFAULTCHROMEDIR & "\*.*" , $CHROMEDIR & "\" , 1 + 8 )
@@ -2470,7 +2418,7 @@ Func GUI_COPYCHROMEFROMSYSTEM ( )
 	EndIf
 	$CHROMEFILEVERSION = FileGetVersion ( $CHROMEDLL , "FileVersion" )
 	GUICtrlSetData ( $HCURRENTVER , $CHROMEFILEVERSION )
-	_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyChromeSuccessful" , "提取浏览器程序文件成功！" ) )
+	_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyChromeSuccessful" , "Browser copied successfully!" ) )
 EndFunc
 Func GUI_SETTINGSOK ( )
 	GUI_SETTINGSAPPLY ( )
@@ -2487,11 +2435,11 @@ Func GUI_SETTINGSAPPLY ( )
 	FileChangeDir ( @ScriptDir )
 	Opt ( "ExpandEnvStrings" , 0 )
 	$CHROMEPATH = RELATIVEPATH ( GUICtrlRead ( $HCHROMEPATH ) )
-	Local $LANGINTVNEVER = LANG ( "GUI" , "IntvNever" , "从不" )
-	Local $LANGINTVEVERYWEEK = LANG ( "GUI" , "IntvEveryWeek" , "每周" )
-	Local $LANGINTVEVERYDAY = LANG ( "GUI" , "IntvEveryDay" , "每天" )
-	Local $LANGINTVEVERYHOUR = LANG ( "GUI" , "IntvEveryHour" , "每小时" )
-	Local $LANGINTVONSTARTUP = LANG ( "GUI" , "IntvOnStartup" , "每次启动时" )
+	Local $LANGINTVNEVER = LANG ( "GUI" , "IntvNever" , "Never" )
+	Local $LANGINTVEVERYWEEK = LANG ( "GUI" , "IntvEveryWeek" , "Every week" )
+	Local $LANGINTVEVERYDAY = LANG ( "GUI" , "IntvEveryDay" , "Every day" )
+	Local $LANGINTVEVERYHOUR = LANG ( "GUI" , "IntvEveryHour" , "Every hour" )
+	Local $LANGINTVONSTARTUP = LANG ( "GUI" , "IntvOnStartup" , "On startup" )
 	Switch GUICtrlRead ( $HUPDATEINTERVAL )
 	Case $LANGINTVNEVER
 		$UPDATEINTERVAL = - 1
@@ -2597,8 +2545,8 @@ Case Else
 	Else
 		$HIDE2TRAY = 0
 	EndIf
-	Local $MBUTTON = LANG ( "GUI" , "MiddleButton" , "中键" )
-	Local $DBCLICK = LANG ( "GUI" , "DoubleClick" , "双击" )
+	Local $MBUTTON = LANG ( "GUI" , "MiddleButton" , "Middle button" )
+	Local $DBCLICK = LANG ( "GUI" , "DoubleClick" , "Double click" )
 	If GUICtrlRead ( $HBOSSKEYM ) <> $GUI_CHECKED Then
 		$BOSSKEYM = ""
 	Else
@@ -2723,7 +2671,7 @@ Case Else
 	If Not FileExists ( FULLPATH ( $CHROMEPATH ) ) Then
 		If StringInStr ( $PLATFORM , "mac" ) Or StringInStr ( $PLATFORM , "linux" ) Or StringInStr ( $PLATFORM , "android" ) Then
 		Else
-			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "找不到浏览器程序文件： \n%s\n\n请重新设置或者从网络下载！\n需要从网络下载浏览器的最新版本吗？" )
+			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "No Browser found, please re-set the path or you can download it:\n%s\n\nDownload latest Browser now?" )
 			Local $MSG = MsgBox ( 36 , "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
 			If $MSG <> 6 Then
 				GUICtrlSetState ( $HCHROMEPATH , $GUI_FOCUS )
@@ -2750,11 +2698,11 @@ Case Else
 				Local $LOCKFILE = $USERDATADIR & "\lockfile"
 				While 1
 					If FileExists ( $LOCKFILE ) And FileDelete ( $LOCKFILE ) = 0 Then
-						$LANGCOPYDATATIPS = LANG ( "GUI" , "CopyDataTips" , "浏览器正在运行，无法提取用户数据文件！\n请关闭浏览器后继续。" )
+						$LANGCOPYDATATIPS = LANG ( "GUI" , "CopyDataTips" , "Copying User data failed due to the browser is running now!\nPlease close Browser to continue." )
 						$MSG = MsgBox ( 17 , "MyBrowser" , StringFormat ( $LANGCOPYDATATIPS , 0 ) )
 						If $MSG <> 1 Then ExitLoop
 					Else
-						$LANGCOPYINGUSERDATA = LANG ( "GUI" , "CopyingUserData" , "正在复制浏览器用户数据文件..." )
+						$LANGCOPYINGUSERDATA = LANG ( "GUI" , "CopyingUserData" , "Copying browser user data ..." )
 						_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGCOPYINGUSERDATA )
 						SplashTextOn ( "MyBrowser" , $LANGCOPYINGUSERDATA , 300 , 100 )
 						; Import only what is missing. Overwriting wholesale would replace the
@@ -2763,9 +2711,9 @@ Case Else
 						_LOG ( "profile import from " & $DEFAULTUSERDATADIR & " (no overwrite): " & $VAR )
 						SplashOff ( )
 						If $VAR Then
-							_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyDataSuccess" , "提取配置文件成功！" ) )
+							_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyDataSuccess" , "Extraction of configuration file successful!" ) )
 						Else
-							_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyDataFail" , "提取配置文件失败！" ) )
+							_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyDataFail" , "Failed to extract configuration file!" ) )
 						EndIf
 						ExitLoop
 					EndIf
@@ -3122,7 +3070,7 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 			If $ADLINFO [ 2 ] Then ExitLoop
 		EndIf
 		If Not ProcessExists ( $ITHREADPID ) Or _DATEDIFF ( "s" , $RESPONSETIMER , _NOWCALC ( ) ) > 30 Then
-			$ERROR = LANG ( "GUI" , "NoResponse" , "进程意外中止或无响应" )
+			$ERROR = LANG ( "GUI" , "NoResponse" , "Process no response" )
 			ExitLoop
 		EndIf
 		Sleep ( 100 )
@@ -3135,70 +3083,60 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 		If $ADLINFO [ 4 ] Then
 			$ERROR = $ADLINFO [ 5 ]
 		EndIf
-		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "GetUpdateInfoFailed" , "获取更新信息失败" ) & " " & $ERROR )
+		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & " " & $ERROR )
 	EndIf
 	If StringInStr ( $BROWSERTYPE , "Firefox" ) Then
-		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "FirefoxDownloadUrl" , "Firefox下载地址" ) ) )
+		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "FirefoxDownloadUrl" , "Firefox download address" ) ) )
 	ElseIf StringInStr ( $BROWSERTYPE , "Vivaldi" ) Then
-		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "VivaldiDownloadUrl" , "Vivaldi下载地址" ) ) )
+		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "VivaldiDownloadUrl" , "Vivaldi download address" ) ) )
 	ElseIf StringInStr ( $BROWSERTYPE , "Cent" ) Then
-		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "CentDownloadUrl" , "Cent下载地址" ) ) )
+		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "CentDownloadUrl" , "Cent download address" ) ) )
 	Else
 		GUICtrlSetData ( $HLATESTCHROMEVER , $LATESTCHROMEVER )
 	EndIf
 EndFunc
 Func OPENWEBSITE ( )
-	Global $HMAINGUI = GUICreate ( LANG ( "GUI" , "About" , "关于" ) , 300 , 300 )
-	$ABOUT1 = StringFormat ( LANG ( "GUI" , "About1" , "QQ:970852638" ) )
-	Global $LABEL1 = GUICtrlCreateLabel ( $ABOUT1 , 90 , 30 , - 1 , - 1 )
+	; About. Author, project links and the licence, in one small window.
+	Global $HMAINGUI = GUICreate ( "About MyBrowser" , 460 , 300 )
+	GUISetFont ( 9 , 400 , 0 , "Segoe UI" , $HMAINGUI )
+	GUISetBkColor ( 0xFFFFFF , $HMAINGUI )
+
+	GUICtrlCreateLabel ( "MyBrowser" , 20 , 18 , - 1 , - 1 )
+	GUICtrlSetFont ( - 1 , 16 , 600 , 0 , "Segoe UI" )
+	GUICtrlCreateLabel ( "Portable browser launcher  ·  version " & $APPVERSION , 20 , 46 , - 1 , - 1 )
+
+	GUICtrlCreateLabel ( "Author" , 20 , 84 , - 1 , - 1 )
+	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
+	GUICtrlCreateLabel ( "Dr Sohil Momin" , 20 , 102 , - 1 , - 1 )
+
+	GUICtrlCreateLabel ( "Project" , 20 , 132 , - 1 , - 1 )
+	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
+	Global $LABEL1 = GUICtrlCreateLabel ( "github.com/drsamonline/MyChrome" , 20 , 150 , - 1 , - 1 )
 	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "QQEvent" )
-	$ABOUT2 = StringFormat ( LANG ( "GUI" , "About2" , "MyBrowser官网" ) )
-	$LABEL2 = GUICtrlCreateLabel ( $ABOUT2 , 90 , 60 , - 1 , - 1 )
-	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
+	GUICtrlSetColor ( - 1 , 0x0B61A4 )
 	GUICtrlSetOnEvent ( - 1 , "Instructions" )
-	$ABOUT3 = StringFormat ( LANG ( "GUI" , "About3" , "Chrome在线下载" ) )
-	$LABEL3 = GUICtrlCreateLabel ( $ABOUT3 , 90 , 90 , - 1 , - 1 )
+
+	GUICtrlCreateLabel ( "Documentation" , 20 , 180 , - 1 , - 1 )
+	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
+	Global $LABEL2 = GUICtrlCreateLabel ( "drsamonline.github.io/MyChrome" , 20 , 198 , - 1 , - 1 )
 	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "ChromedownEvent" )
-	$ABOUT4 = StringFormat ( LANG ( "GUI" , "About4" , "Edge在线下载" ) )
-	$LABEL4 = GUICtrlCreateLabel ( $ABOUT4 , 90 , 120 , - 1 , - 1 )
-	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "EdgedownEvent" )
-	$ABOUT5 = StringFormat ( LANG ( "GUI" , "About5" , "Brave在线下载" ) )
-	$LABEL5 = GUICtrlCreateLabel ( $ABOUT5 , 90 , 150 , - 1 , - 1 )
-	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "BravedownEvent" )
-	$ABOUT6 = StringFormat ( LANG ( "GUI" , "About6" , "Firefox在线下载" ) )
-	$LABEL6 = GUICtrlCreateLabel ( $ABOUT6 , 90 , 180 , - 1 , - 1 )
-	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "FirefoxdownEvent" )
-	$ABOUT7 = StringFormat ( LANG ( "GUI" , "About7" , "Vivaldi在线下载" ) )
-	$LABEL7 = GUICtrlCreateLabel ( $ABOUT7 , 90 , 210 , - 1 , - 1 )
-	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "VivaldidownEvent" )
-	$ABOUT8 = StringFormat ( LANG ( "GUI" , "About8" , "Cent在线下载" ) )
-	$LABEL8 = GUICtrlCreateLabel ( $ABOUT8 , 90 , 240 , - 1 , - 1 )
-	GUICtrlSetCursor ( - 1 , 0 )
-	GUICtrlSetColor ( - 1 , 255 )
-	GUICtrlSetOnEvent ( - 1 , "CentdownEvent" )
-	GUISetOnEvent ( $GUI_EVENT_CLOSE , "CloseWindow" )
+	GUICtrlSetColor ( - 1 , 0x0B61A4 )
+	GUICtrlSetOnEvent ( - 1 , "AboutDocs" )
+
+	GUICtrlCreateLabel ( "Licence" , 20 , 228 , - 1 , - 1 )
+	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
+	GUICtrlCreateLabel ( "GPL-3.0 — free software, no warranty" , 20 , 246 , - 1 , - 1 )
+
+	Global $LABEL3 = GUICtrlCreateButton ( "Close" , 360 , 258 , 80 , 26 )
+	GUICtrlSetOnEvent ( - 1 , "CloseWindow" )
+	GUISetOnEvent ( - 3 , "CloseWindow" , $HMAINGUI )
 	GUISetState ( @SW_SHOW , $HMAINGUI )
+EndFunc
+Func ABOUTDOCS ( )
+	ShellExecute ( "https://drsamonline.github.io/MyChrome/" )
 EndFunc
 Func CLOSEWINDOW ( )
 	GUIDelete ( $HMAINGUI )
-EndFunc
-Func QQEVENT ( )
-	Local $STEXT = GUICtrlRead ( $LABEL1 )
-	ClipPut ( $STEXT )
-	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "CopyAlready" , "文本已复制到剪贴板：" ) & @CRLF & $STEXT )
 EndFunc
 Func CHROMEDOWNEVENT ( )
 	ShellExecute ( "https://www.google.com/chrome/" )
@@ -3233,34 +3171,34 @@ Func GUI_SHOWURL ( )
 	If $LATESTCHROMEURLS <> "" Then
 		Local $HGUI = GUICreate ( "MyBrowser" , 800 , 260 )
 		GUISetOnEvent ( $GUI_EVENT_CLOSE , "GUI_ShowUrlExit" )
-		GUICtrlCreateLabel ( LANG ( "GUI" , "UpdateUrlTips" , "选择链接可下载或复制到剪贴板" ) , 10 , 10 )
+		GUICtrlCreateLabel ( LANG ( "GUI" , "UpdateUrlTips" , "Select url to download or copy to clipboard" ) , 10 , 10 )
 		$HURLLIST = GUICtrlCreateList ( "" , 10 , 40 , 780 , 170 , BitOR ( $WS_BORDER , $WS_VSCROLL ) )
 		GUICtrlSetOnEvent ( - 1 , "GUI_ClickToCopyUrl" )
 		GUICtrlSetData ( - 1 , StringReplace ( $LATESTCHROMEURLS , " " , "|" ) )
 		If $PLATFORM = "win" Then
 			If $BROWSERTYPE = "Chrome" Or $BROWSERTYPE = "Chromium" Or $BROWSERTYPE = "Edge" Or $BROWSERTYPE = "Brave" Then
-				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "复制" ) , 600 , 220 , 80 , 20 )
+				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "Copy" ) , 600 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "GUI_CopyUrl" )
-				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "UrlDownload" , "下载" ) , 700 , 220 , 80 , 20 )
+				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "UrlDownload" , "Download" ) , 700 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "GUI_DownloadUrl" )
 			ElseIf $BROWSERTYPE = "Firefox" Then
-				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "复制" ) , 600 , 220 , 80 , 20 )
+				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "Copy" ) , 600 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "GUI_CopyUrl" )
-				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "OpenUrl" , "打开网页" ) , 700 , 220 , 80 , 20 )
+				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "OpenUrl" , "open the Web page" ) , 700 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "FirefoxdownEvent" )
 			ElseIf $BROWSERTYPE = "Vivaldi" Then
-				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "复制" ) , 600 , 220 , 80 , 20 )
+				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "Copy" ) , 600 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "GUI_CopyUrl" )
-				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "OpenUrl" , "打开网页" ) , 700 , 220 , 80 , 20 )
+				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "OpenUrl" , "open the Web page" ) , 700 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "VivaldidownEvent" )
 			ElseIf $BROWSERTYPE = "Cent" Then
-				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "复制" ) , 600 , 220 , 80 , 20 )
+				$HURLCOPY = GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "Copy" ) , 600 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "GUI_CopyUrl" )
-				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "OpenUrl" , "打开网页" ) , 700 , 220 , 80 , 20 )
+				$HURLDOWNLOAD = GUICtrlCreateButton ( LANG ( "GUI" , "OpenUrl" , "open the Web page" ) , 700 , 220 , 80 , 20 )
 				GUICtrlSetOnEvent ( - 1 , "CentdownEvent" )
 			EndIf
 		ElseIf $PLATFORM = "mac" Or $PLATFORM = "linux" Or $PLATFORM = "android" Then
-			GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "复制" ) , 700 , 220 , 80 , 20 )
+			GUICtrlCreateButton ( LANG ( "GUI" , "UrlCopy" , "Copy" ) , 700 , 220 , 80 , 20 )
 			GUICtrlSetOnEvent ( - 1 , "GUI_CopyUrl" )
 		EndIf
 		$SELECTEDURL = GUICtrlRead ( $HURLLIST )
@@ -3293,7 +3231,7 @@ Func GUI_COPYURL ( )
 	Local $URL = GUICtrlRead ( $HURLLIST )
 	If $URL = "" Then Return
 	ClipPut ( $URL )
-	MsgBox ( 64 , "MyBrowser" , LANG ( "GUI" , "UrlCopySuccessful" , "下载地址已复制到剪贴板!" ) , 0 , @GUI_WinHandle )
+	MsgBox ( 64 , "MyBrowser" , LANG ( "GUI" , "UrlCopySuccessful" , "The url has been copied to clipboard!" ) , 0 , @GUI_WinHandle )
 EndFunc
 Func GUI_DOWNLOADURL ( )
 	$SELECTEDURL = GUICtrlRead ( $HURLLIST )
@@ -3302,24 +3240,24 @@ Func GUI_DOWNLOADURL ( )
 	GUI_START_END_CHROMEUPDATE ( )
 EndFunc
 Func GUI_EVENTCHROMESOURCE ( )
-	$LANGCHROMESOURCESYS = LANG ( "GUI" , "ChromeSourceSys" , "从系统中提取" )
-	$LANGCHROMESOURCEINSTALLER = LANG ( "GUI" , "ChromeSourceInstaller" , "从离线安装包提取" )
+	$LANGCHROMESOURCESYS = LANG ( "GUI" , "ChromeSourceSys" , "Your system" )
+	$LANGCHROMESOURCEINSTALLER = LANG ( "GUI" , "ChromeSourceInstaller" , "Offline installer" )
 	Local $SOURCE = GUICtrlRead ( $HCHROMESOURCE )
 	If $SOURCE = $LANGCHROMESOURCESYS Then
 		If GUI_CHECKCHROMEINSYSTEM ( $PLATFORM , $BROWSERTYPE , $CHANNEL ) Then
 			GUI_COPYCHROMEFROMSYSTEM ( )
 		Else
 			If $BROWSERTYPE = "Chrome" Then
-				$LANGNOCHROMEFOUND = LANG ( "GUI" , "NoChromeFound" , "在您的系统中未找到 Chrome（%s）程序文件!" )
+				$LANGNOCHROMEFOUND = LANG ( "GUI" , "NoChromeFound" , "No Chrome (%s) program files found on your system!" )
 				MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGNOCHROMEFOUND , $CHANNEL ) , 0 , $HSETTINGS )
 			ElseIf $BROWSERTYPE = "Chromium" Then
-				$LANGNOCHROMEFOUND = LANG ( "GUI" , "NoChromiumFound" , "在您的系统中未找到 Chromium（%s）程序文件!" )
+				$LANGNOCHROMEFOUND = LANG ( "GUI" , "NoChromiumFound" , "No Chromium (%s) program files found on your system!" )
 				MsgBox ( 64 , "MyBrowser" , $LANGNOCHROMEFOUND , 0 , $HSETTINGS )
 			EndIf
 		EndIf
 		_GUICTRLCOMBOBOX_SELECTSTRING ( $HCHROMESOURCE , $CHROMESOURCE )
 	ElseIf $SOURCE = $LANGCHROMESOURCEINSTALLER Then
-		Local $INSTALLER = FileOpenDialog ( LANG ( "GUI" , "ChooseInstaller" , "选择离线安装文件" ) , @ScriptDir , "Executable files (*.exe)" , 1 + 2 , "" , $HSETTINGS )
+		Local $INSTALLER = FileOpenDialog ( LANG ( "GUI" , "ChooseInstaller" , "Choose Browser installer" ) , @ScriptDir , "Executable files (*.exe)" , 1 + 2 , "" , $HSETTINGS )
 		If $INSTALLER <> "" Then
 			$CHROMEPATH = GUICtrlRead ( $HCHROMEPATH )
 			$CHROMEPATH = FULLPATH ( $CHROMEPATH )
@@ -3327,23 +3265,23 @@ Func GUI_EVENTCHROMESOURCE ( )
 			If FileExists ( $CHROMEDIR ) Then
 				$CHROMEDIR = RELATIVEPATH ( $CHROMEDIR )
 				If $CHROMEDIR = "." Then
-					$FUGAI = _PROMPT ( 64 + 4 , $CHROMEEXE & $AND & @ScriptName & StringFormat ( LANG ( "GUI" , "fugaigengxin1" , "设置在同一目录(不推荐)，将会覆盖更新，是否继续？" ) ) , 7 )
+					$FUGAI = _PROMPT ( 64 + 4 , $CHROMEEXE & $AND & @ScriptName & StringFormat ( LANG ( "GUI" , "fugaigengxin1" , "If set in the same directory (not recommended), the update will be overwritten. Do you want to continue?" ) ) , 7 )
 					If $FUGAI <> 6 Then
 						ENDUPDATE ( )
 						Return
 					EndIf
 				Else
-					$FUGAI = _PROMPT ( 64 + 3 , StringFormat ( LANG ( "GUI" , "fugaigengxin2" , "是否覆盖更新？\n\n【是】:立即覆盖更新\n【否】:删除原程序目录后更新【危险：请注意备份重要文件】\n【取消】：取消本次操作" ) ) , 6 )
+					$FUGAI = _PROMPT ( 64 + 3 , StringFormat ( LANG ( "GUI" , "fugaigengxin2" , "Overwrite updates? \n\n [Yes]: Overwrite updates immediately\n [No]: Update after deleting the original program directory [Danger: Please note that you back up important files]\n [Cancel]: Cancel this operation" ) ) , 6 )
 					If $FUGAI = 7 Or $FUGAI = 6 Then
 						If IniRead ( $INIFILE , "Settings" , "GreenChrome" , "" ) = 1 Then
-							GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcon" , "注入GreenChrome" ) )
-							GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgconTips" , "释放并注入GreenChrome" ) )
+							GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcon" , "Inject GreenChrome" ) )
+							GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgconTips" , "Release and inject GreenChrome" ) )
 							GUICtrlSetState ( $GCSETTING , $GUI_DISABLE )
 							GUICtrlSetState ( $SETGC , $GUI_ENABLE )
 							IniWrite ( $INIFILE , "Settings" , "GreenChrome" , 0 )
 						EndIf
 						If ProcessExists ( $CHROMEEXE ) Then
-							$FUGAI2 = _PROMPT ( 64 + 1 , StringFormat ( LANG ( "GUI" , "fugaigengxin3" , "检测到浏览器正在运行，是否关闭浏览器后更新？\n\n【确定】:关闭浏览后更新\n【取消】：不更新" ) ) , 2 )
+							$FUGAI2 = _PROMPT ( 64 + 1 , StringFormat ( LANG ( "GUI" , "fugaigengxin3" , "It is detected that the browser is running. Do you want to close the browser and update? \n\n[OK]: Update after closing browsing\n[Cancel]: Do not update" ) ) , 2 )
 							If $FUGAI2 = 1 Then
 								ProcessClose ( $CHROMEEXE )
 								Sleep ( 2000 )
@@ -3388,19 +3326,19 @@ Func GUI_START_END_CHROMEUPDATE ( )
 		GUICtrlSetState ( $SETGC , $GUI_DISABLE )
 		Local $BROWSERTYPE = GUICtrlRead ( $HBROWSERTYPE )
 		If $BROWSERTYPE = "Vivaldi" Then
-			$MSG = MsgBox ( 32 + 4 , "MyBrowser" , StringFormat ( LANG ( "GUI" , "openvivaldidownload" , "是否打开Vivaldi网页下载链接？" ) ) , 0 , $HSETTINGS )
+			$MSG = MsgBox ( 32 + 4 , "MyBrowser" , StringFormat ( LANG ( "GUI" , "openvivaldidownload" , "Do you want to open the Vivaldi web download link?" ) ) , 0 , $HSETTINGS )
 			If $MSG = 6 Then
 				ShellExecute ( "https://vivaldi.com/download/" )
 			EndIf
 			$ISUPDATING = 0
 		ElseIf $BROWSERTYPE = "Cent" Then
-			$MSG = MsgBox ( 32 + 4 , "MyBrowser" , StringFormat ( LANG ( "GUI" , "opencentdownload" , "是否打开Cent网页下载链接？" ) ) , 0 , $HSETTINGS )
+			$MSG = MsgBox ( 32 + 4 , "MyBrowser" , StringFormat ( LANG ( "GUI" , "opencentdownload" , "Do you want to open the Cent web download link?" ) ) , 0 , $HSETTINGS )
 			If $MSG = 6 Then
 				ShellExecute ( "https://www.centbrowser.com/" )
 			EndIf
 			$ISUPDATING = 0
 		ElseIf $BROWSERTYPE = "Firefox" Then
-			$MSG = MsgBox ( 32 + 4 , "MyBrowser" , StringFormat ( LANG ( "GUI" , "openfirefoxdownload" , "是否打开Firefox网页下载链接？" ) ) , 0 , $HSETTINGS )
+			$MSG = MsgBox ( 32 + 4 , "MyBrowser" , StringFormat ( LANG ( "GUI" , "openfirefoxdownload" , "Do you want to open the Firefox web download link?" ) ) , 0 , $HSETTINGS )
 			If $MSG = 6 Then
 				ShellExecute ( "https://www.mozilla.org/firefox/new/" )
 			EndIf
@@ -3408,12 +3346,12 @@ Func GUI_START_END_CHROMEUPDATE ( )
 		Else
 			AdlibRegister ( "GUI_CheckChromeUpdate" , 10 )
 		EndIf
-	ElseIf MsgBox ( 292 , "MyBrowser" , LANG ( "GUI" , "ConfirmUpdate" , "确定要取消浏览器更新吗？" ) , 0 , $HSETTINGS ) = 6 Then
+	ElseIf MsgBox ( 292 , "MyBrowser" , LANG ( "GUI" , "ConfirmUpdate" , "Are you sure you want to cancel the update?" ) , 0 , $HSETTINGS ) = 6 Then
 		$ISUPDATING = 0
 	EndIf
 EndFunc
 Func GUI_SELECTCACHEDIR ( )
-	Local $SCACHEDIR = FileSelectFolder ( LANG ( "GUI" , "ChooseCacheDir" , "选择浏览器缓存文件夹" ) , "" , 1 + 4 , FULLPATH ( $USERDATADIR ) & "\Default" , $HSETTINGS )
+	Local $SCACHEDIR = FileSelectFolder ( LANG ( "GUI" , "ChooseCacheDir" , "Choose cache folder" ) , "" , 1 + 4 , FULLPATH ( $USERDATADIR ) & "\Default" , $HSETTINGS )
 	If $SCACHEDIR <> "" Then
 		$CACHEDIR = RELATIVEPATH ( $SCACHEDIR )
 		GUICtrlSetData ( $HCACHEDIR , $CACHEDIR )
@@ -3425,7 +3363,7 @@ Func GUI_CHECKCHROMEUPDATE ( )
 	$CHANNEL = GUICtrlRead ( $HCHANNEL )
 	$DOWNLOADTHREADS = GUICtrlRead ( $HDOWNLOADTHREADS )
 	GUI_SETPROXY ( )
-	GUICtrlSetData ( $HCHECKUPDATE , LANG ( "GUI" , "CancelUpdate" , "取消更新" ) )
+	GUICtrlSetData ( $HCHECKUPDATE , LANG ( "GUI" , "CancelUpdate" , "Cancel update" ) )
 	GUICtrlSetState ( $HSETTINGSOK , $GUI_DISABLE )
 	GUICtrlSetState ( $HSETTINGSAPPLY , $GUI_DISABLE )
 	If $SELECTEDURL Then
@@ -3441,7 +3379,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
 	If CHROMEISUPDATING ( $CHROMEDIR ) Then
 		If IsHWnd ( $HSETTINGS ) Then
-			_PROMPT ( 64 , LANG ( "Update" , "UpdateInProgress" , "浏览器上次更新仍在进行中！" ) , 1 )
+			_PROMPT ( 64 , LANG ( "Update" , "UpdateInProgress" , "Browser update is in progress!" ) , 1 )
 		EndIf
 		ENDUPDATE ( )
 		Return
@@ -3476,7 +3414,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 					If $ADLINFO [ 2 ] Then ExitLoop
 				EndIf
 				If Not ProcessExists ( $ITHREADPID ) Or _DATEDIFF ( "s" , $RESPONSETIMER , _NOWCALC ( ) ) > 30 Then
-					$ERROR = LANG ( "Update" , "NoResponse" , "进程意外中止或无响应" )
+					$ERROR = LANG ( "Update" , "NoResponse" , "Process no response" )
 					ExitLoop
 				EndIf
 				If Not $ISUPDATING Then
@@ -3494,12 +3432,12 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 				EndIf
 				_LOG ( "update info failed: browser=" & $BROWSERTYPE & " channel=" & $CHANNEL & " platform=" & $PLATFORM & " x86=" & $X86 & " proxy=" & $PROXYTYPE & " detail=" & $ERROR )
 				If IsHWnd ( $HSETTINGS ) Then
-					_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "GetUpdateInfoFailed" , "获取更新信息失败" ) & " " & $ERROR )
+					_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & " " & $ERROR )
 				EndIf
 			EndIf
 			If Not $LATESTCHROMEVER Then
 				If Not IsHWnd ( $HSETTINGS ) Then ExitLoop
-				$MSG = _SHOWERROR ( LANG ( "GUI" , "GetUpdateInfoFailed" , "获取更新信息失败" ) & "！" & @CRLF & $ERROR & @CRLF & @CRLF & LANG ( "GUI" , "LastKnownVersion" , "上次已知版本" ) & ": " & IniRead ( $INIFILE , "Settings" , "LastKnownVersion" , "-" ) , 16 + 5 )
+				$MSG = _SHOWERROR ( LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & "！" & @CRLF & $ERROR & @CRLF & @CRLF & LANG ( "GUI" , "LastKnownVersion" , "Last known version" ) & ": " & IniRead ( $INIFILE , "Settings" , "LastKnownVersion" , "-" ) , 16 + 5 )
 			EndIf
 		Until $LATESTCHROMEVER Or $MSG = 2
 		If $LATESTCHROMEVER And IsHWnd ( $HSETTINGS ) Then
@@ -3537,7 +3475,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 			Return
 		EndIf
 	EndIf
-	Local $LANGUPDATETIPS = LANG ( "Update" , "UpdateTips" , "浏览器可以更新，是否立即下载？\n\n最新版本：\t%s\n您的版本：\t%s  %s\n\n【是】:立即更新  【否】:不更新(下次不提示)  【取消】:不更新(下次会提示)" )
+	Local $LANGUPDATETIPS = LANG ( "Update" , "UpdateTips" , "Browser (%s) update is available, download now?\n\nLatest version:\t%s\nYour version:\t%s  %s" )
 	If StringInStr ( IniRead ( $INIFILE , "Settings" , "BrowserType" , "" ) , "Edge" ) Then
 		Local $INFO = StringFormat ( $LANGUPDATETIPS , $LATESTCHROMEVER , $EDGEFILEVERSION )
 	Else
@@ -3562,17 +3500,17 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	If FileExists ( $CHROMEDIR ) Then
 		$CHROMEDIR = RELATIVEPATH ( $CHROMEDIR )
 		If $CHROMEDIR = "." Then
-			$FUGAI = _PROMPT ( 64 + 4 , $CHROMEEXE & $AND & @ScriptName & StringFormat ( LANG ( "GUI" , "fugaigengxin1" , "设置在同一目录(不推荐)，将会覆盖更新，是否继续？" ) ) , 7 )
+			$FUGAI = _PROMPT ( 64 + 4 , $CHROMEEXE & $AND & @ScriptName & StringFormat ( LANG ( "GUI" , "fugaigengxin1" , "If set in the same directory (not recommended), the update will be overwritten. Do you want to continue?" ) ) , 7 )
 			If $FUGAI <> 6 Then
 				ENDUPDATE ( )
 				Return
 			EndIf
 		Else
-			$FUGAI = _PROMPT ( 64 + 3 , StringFormat ( LANG ( "GUI" , "fugaigengxin2" , "是否覆盖更新？\n\n【是】:立即覆盖更新\n【否】:删除原程序目录后更新【危险：请注意备份重要文件】\n【取消】：取消本次操作" ) ) , 6 )
+			$FUGAI = _PROMPT ( 64 + 3 , StringFormat ( LANG ( "GUI" , "fugaigengxin2" , "Overwrite updates? \n\n [Yes]: Overwrite updates immediately\n [No]: Update after deleting the original program directory [Danger: Please note that you back up important files]\n [Cancel]: Cancel this operation" ) ) , 6 )
 			If $FUGAI = 7 Or $FUGAI = 6 Then
 				If IniRead ( $INIFILE , "Settings" , "GreenChrome" , "" ) = 1 Then
-					GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcon" , "注入GreenChrome" ) )
-					GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgconTips" , "释放并注入GreenChrome" ) )
+					GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcon" , "Inject GreenChrome" ) )
+					GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgconTips" , "Release and inject GreenChrome" ) )
 					GUICtrlSetState ( $GCSETTING , $GUI_DISABLE )
 					GUICtrlSetState ( $SETGC , $GUI_ENABLE )
 					IniWrite ( $INIFILE , "Settings" , "GreenChrome" , 0 )
@@ -3581,7 +3519,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 				; name, and say how many that was.
 				If $APPPID_BROWSER And ProcessExists ( $APPPID_BROWSER ) Then ProcessClose ( $APPPID_BROWSER )
 				If ProcessExists ( $CHROMEEXE ) Then
-					$FUGAI2 = _PROMPT ( 64 + 1 , StringFormat ( LANG ( "GUI" , "fugaigengxin3" , "检测到浏览器正在运行，是否关闭浏览器后更新？\n\n【确定】:关闭浏览后更新\n【取消】：不更新" ) ) , 2 )
+					$FUGAI2 = _PROMPT ( 64 + 1 , StringFormat ( LANG ( "GUI" , "fugaigengxin3" , "It is detected that the browser is running. Do you want to close the browser and update? \n\n[OK]: Update after closing browsing\n[Cancel]: Do not update" ) ) , 2 )
 					If $FUGAI2 = 1 Then
 						Local $APROCLIST = ProcessList ( $CHROMEEXE )
 						_LOG ( "closing " & $APROCLIST [ 0 ] [ 0 ] & " " & $CHROMEEXE & " process(es) for the update" )
@@ -3605,13 +3543,13 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	; A Chrome update needs roughly 1.5 GB free while the old build is still there.
 	Local $SFREEMB = DriveSpaceFree ( $CHROMEDIR )
 	If $SFREEMB > 0 And $SFREEMB < 2048 Then
-		If _PROMPT ( 64 + 4 , LANG ( "Update" , "LowDiskSpace" , "可用磁盘空间不足 2GB，更新可能失败。是否继续？" ) , 7 ) <> 6 Then
+		If _PROMPT ( 64 + 4 , LANG ( "Update" , "LowDiskSpace" , "Less than 2 GB of free disk space. The update may fail. Continue anyway?" ) , 7 ) <> 6 Then
 			ENDUPDATE ( )
 			Return
 		EndIf
 	EndIf
 	Local $UPDATED , $URLS , $ICANCEL
-	Local $LANGDOWNLOADINGCHROME = LANG ( "Update" , "DownloadingChrome" , "下载中" )
+	Local $LANGDOWNLOADINGCHROME = LANG ( "Update" , "DownloadingChrome" , "Downloading" )
 	$ISUPDATING = $LATESTCHROMEURLS
 	$TEMPDIR = $CHROMEDIR & "\~update"
 	Local $LOCALFILE = $TEMPDIR & "\installer.exe"
@@ -3635,9 +3573,9 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		TraySetClick ( 8 )
 		TraySetToolTip ( "MyBrowser" )
 		TraySetOnEvent ( $TRAY_EVENT_PRIMARYDOWN , "TrayTipProgress" )
-		$ICANCEL = TrayCreateItem ( LANG ( "Update" , "CancelUpdate" , "取消更新" ) & " ..." )
+		$ICANCEL = TrayCreateItem ( LANG ( "Update" , "CancelUpdate" , "Cancel update" ) & " ..." )
 		TrayItemSetOnEvent ( - 1 , "CancelUpdate" )
-		TrayTip ( "MyBrowser" , StringFormat ( "%s ...\n%s" , $LANGDOWNLOADINGCHROME , LANG ( "Update" , "DownloadChromeTips" , "点击图标可查看下载进度" ) ) , 10 , 1 )
+		TrayTip ( "MyBrowser" , StringFormat ( "%s ...\n%s" , $LANGDOWNLOADINGCHROME , LANG ( "Update" , "DownloadChromeTips" , "Click to view downloading progress" ) ) , 10 , 1 )
 	EndIf
 	Local $RESUMEDOWNLOAD = 0 , $ERROR , $ERRORMSG , $IRESUMETRIES = 0
 	If $STRURL Then
@@ -3654,7 +3592,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		If $RESUMEDOWNLOAD Then
 			_SETVAR ( "ResumeDownload" , 1 )
 			If IsHWnd ( $HSETTINGS ) Then
-				_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "Update" , "RestoringDownload" , "尝试恢复下载" ) & " ..." )
+				_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "Update" , "RestoringDownload" , "Restoring download" ) & " ..." )
 			EndIf
 		Else
 			If $PROXYTYPE = "SYSTEM" Then
@@ -3683,7 +3621,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 			If Not @error Then GUICtrlSetData ( $HPROGRESS1 , $PROG [ 0 ] + 1 )
 			If $ADLINFO [ 2 ] Then ExitLoop
 			If Not ProcessExists ( $ITHREADPID ) Or _DATEDIFF ( "s" , _GETVAR ( "ResponseTimer" ) , _NOWCALC ( ) ) > 30 Then
-				$ERROR = LANG ( "Update" , "NoResponse" , "进程意外中止或无响应" )
+				$ERROR = LANG ( "Update" , "NoResponse" , "Process no response" )
 				ExitLoop
 			EndIf
 			If Not $ISUPDATING Then
@@ -3713,7 +3651,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 			$RESUMEDOWNLOAD = 0
 			_KILLTHREAD ( $ITHREADPID )
 		EndIf
-		Local $LANGDOWNLOADFAILED = LANG ( "Update" , "DownloadFailed" , "下载浏览器失败" )
+		Local $LANGDOWNLOADFAILED = LANG ( "Update" , "DownloadFailed" , "Download Browser failed" )
 		If IsHWnd ( $HSETTINGS ) Then
 			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGDOWNLOADFAILED & " " & $ERROR )
 		EndIf
@@ -3728,7 +3666,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	Return $UPDATED
 EndFunc
 Func CANCELUPDATE ( )
-	Local $MSG = MsgBox ( 292 , "MyBrowser" , LANG ( "Update" , "CancelUpdateConfirm" , "浏览器正在更新，确定要取消吗？" ) )
+	Local $MSG = MsgBox ( 292 , "MyBrowser" , LANG ( "Update" , "CancelUpdateConfirm" , "Browser update is in progress, are you sure you want to cancel the update?" ) )
 	If $MSG = 6 Then
 		$ISUPDATING = 0
 	EndIf
@@ -3856,7 +3794,7 @@ Func _SHOWERROR ( $SMSG , $IFLAGS = 16 )
 		EndIf
 	EndIf
 	ClipPut ( $SDETAIL )
-	Return MsgBox ( $IFLAGS , "MyBrowser" , $SMSG & @CRLF & @CRLF & LANG ( "GUI" , "DetailsCopied" , "详细信息已复制到剪贴板。" ) , 0 , $HSETTINGS )
+	Return MsgBox ( $IFLAGS , "MyBrowser" , $SMSG & @CRLF & @CRLF & LANG ( "GUI" , "DetailsCopied" , "Details copied to the clipboard." ) , 0 , $HSETTINGS )
 EndFunc
 Func _LOG ( $SMSG )
 	; Append-only support log next to the exe. Never let logging break an update.
@@ -4222,10 +4160,10 @@ Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $I
 		_LOG ( "proxy: manual -> " & $SPROXY )
 	EndIf
 	_WINHTTPSETTIMEOUTS ( $HHTTPOPEN , 0 , 3000 , 3000 , 3000 )
-	$LANGGETCHROMECHANCES = LANG ( "Update" , "GetChromeChances" , "从服务器获取 %s 更新信息... 第 %d 次尝试" )
-	$LANGNOSERVERRESP = LANG ( "Update" , "NoServerResp" , "服务器无响应" )
-	$LANGPARSEINFOFAILED = LANG ( "Update" , "ParseInfoFailed" , "服务器返回的更新信息无法解析" )
-	$LANGUPDATEGOT = LANG ( "Update" , "UpdateGot" , "已成功获取 %s 更新信息" )
+	$LANGGETCHROMECHANCES = LANG ( "Update" , "GetChromeChances" , "Getting %s update info ... Attempts %d" )
+	$LANGNOSERVERRESP = LANG ( "Update" , "NoServerResp" , "Remote server no response" )
+	$LANGPARSEINFOFAILED = LANG ( "Update" , "ParseInfoFailed" , "Failed to parse info from the server" )
+	$LANGUPDATEGOT = LANG ( "Update" , "UpdateGot" , "Got %s update info successfully" )
 	Local $NEED_X86 , $APPID , $AP , $DATA , $MATCH
 	If $X86 Or $OSARCH = "x86" Then
 		$NEED_X86 = True
@@ -4253,7 +4191,7 @@ Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $I
 			EndIf
 		EndIf
 		_SETVAR ( "DLInfo" , "|||||" & StringFormat ( $LANGGETCHROMECHANCES , "Firefox" , $I ) )
-		$LATESTURLS = "https://download.mozilla.org/?product=" & $AP & "&" & "os=" & $OSARCH & "&" & "lang=zh-CN"
+		$LATESTURLS = "https://download.mozilla.org/?product=" & $AP & "&" & "os=" & $OSARCH & "&" & "lang=en-US"
 		; The version has to be resolved separately: without it the caller treats the
 		; lookup as failed and never starts the download.
 		$LATESTVER = _MOZILLA_FIREFOX_VER ( $HHTTPOPEN , $CHANNEL )
@@ -4496,7 +4434,7 @@ Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $I
 		EndIf
 		Local $A = MemGetStats ( )
 		Local $PHYSMEMORY = Round ( $A [ 1 ] / 1024 / 1024 )
-		$DATA = "<?xml version=""1.0"" encoding=""UTF-8""?><request protocol=""3.0"" version=""1.3.23.9"" shell_version=""1.3.21.103"" ismachine=""0"" sessionid=""{3597644B-2952-4F92-AE55-D315F45F80A5}"" installsource=""ondemandcheckforupdate"" requestid=""{CD7523AD-A40D-49F4-AEEF-8C114B804658}"" dedup=""cr"">" & "<hw physmemory=""12582912"" sse=""1"" sse2=""1"" sse3=""1"" ssse3=""1"" sse41=""1"" sse42=""1"" avx=""1""/>" & "<os platform=""" & $PLATFORM & """ version=""" & $VERSION1 & """ arch=""" & $OSARCH & """/>" & "<app appid=""" & $APPID & """ version="""" nextversion="""" ap=""" & $AP & """ lang=""zh-CN""><updatecheck/></app></request>"
+		$DATA = "<?xml version=""1.0"" encoding=""UTF-8""?><request protocol=""3.0"" version=""1.3.23.9"" shell_version=""1.3.21.103"" ismachine=""0"" sessionid=""{3597644B-2952-4F92-AE55-D315F45F80A5}"" installsource=""ondemandcheckforupdate"" requestid=""{CD7523AD-A40D-49F4-AEEF-8C114B804658}"" dedup=""cr"">" & "<hw physmemory=""12582912"" sse=""1"" sse2=""1"" sse3=""1"" ssse3=""1"" sse41=""1"" sse42=""1"" avx=""1""/>" & "<os platform=""" & $PLATFORM & """ version=""" & $VERSION1 & """ arch=""" & $OSARCH & """/>" & "<app appid=""" & $APPID & """ version="""" nextversion="""" ap=""" & $AP & """ lang=""en-US""><updatecheck/></app></request>"
 		For $I = 1 To 3
 			If $I > 1 Then Sleep ( 400 * ( $I - 1 ) )
 
@@ -4731,7 +4669,7 @@ Func DOWNLOAD_CHROME ( $URLS , $LOCALFILE , $DOWNLOADTHREADS = 3 , $INIFILE = "M
 	Local $AURL = StringSplit ( $URLS , " " )
 	For $J = 1 To 2
 		For $I = 1 To $AURL [ 0 ]
-			_SETVAR ( "DLInfo" , "|||||" & LANG ( "Update" , "Connecting" , "尝试连接" ) & " " & $AURL [ $I ] )
+			_SETVAR ( "DLInfo" , "|||||" & LANG ( "Update" , "Connecting" , "Connecting" ) & " " & $AURL [ $I ] )
 			$A = HTTPPARSEURL ( $AURL [ $I ] )
 			$HCONNECT = _WINHTTPCONNECT ( $HHTTPOPEN , $A [ 0 ] , $A [ 2 ] )
 			If $A [ 2 ] = 443 Then
@@ -4752,7 +4690,7 @@ Func DOWNLOAD_CHROME ( $URLS , $LOCALFILE , $DOWNLOADTHREADS = 3 , $INIFILE = "M
 	Next
 	If Not $URL Then
 		_WINHTTPCLOSEHANDLE ( $HHTTPOPEN )
-		_SETVAR ( "DLInfo" , "||1||1|" & LANG ( "Update" , "ConnectServerFailed" , "连接更新服务器失败" ) )
+		_SETVAR ( "DLInfo" , "||1||1|" & LANG ( "Update" , "ConnectServerFailed" , "Connect to remote server failed" ) )
 		Return
 	Else
 		Local $TEMPDIR = StringMid ( $LOCALFILE , 1 , StringInStr ( $LOCALFILE , "\" , 0 , - 1 ) - 1 )
@@ -4789,9 +4727,9 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 	Local $I , $HEADER , $REMOTESIZE , $ATHREAD , $MATCH
 	Local $TEMPDIR = StringMid ( $LOCALFILE , 1 , StringInStr ( $LOCALFILE , "\" , 0 , - 1 ) - 1 )
 	Local $RESUME = IsArray ( $DOWNLOADINFO )
-	Local $LANGDOWNLOADINGCHROME = LANG ( "Update" , "DownloadingChrome" , "下载中" )
+	Local $LANGDOWNLOADINGCHROME = LANG ( "Update" , "DownloadingChrome" , "Downloading" )
 	If Not $RESUME Then
-		_SETVAR ( "DLInfo" , "|||||" & LANG ( "Update" , "ConnectingServer" , "正在连接服务器 ..." ) )
+		_SETVAR ( "DLInfo" , "|||||" & LANG ( "Update" , "ConnectingServer" , "Connecting remote server ..." ) )
 		For $I = 1 To 3
 			If $I > 1 Then Sleep ( 400 * ( $I - 1 ) )
 
@@ -4804,7 +4742,7 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 			If Not WinExists ( $__HWND_VARS ) Then ExitLoop
 		Next
 		If Not $ATHREAD [ 0 ] Or $HEADER = "" Then
-			Return SetError ( 1 , 0 , "||1||1|" & LANG ( "Update" , "ConnectServerFailed" , "连接更新服务器失败" ) )
+			Return SetError ( 1 , 0 , "||1||1|" & LANG ( "Update" , "ConnectServerFailed" , "Connect to remote server failed" ) )
 		EndIf
 		If StringRegExp ( $HEADER , "(?is)^HTTP/[\d\.]+ +200 " ) Then
 			Dim $DOWNLOADINFO [ 1 ] [ 5 ] = [ [ 0 , 0 , 0 ] ]
@@ -4965,7 +4903,7 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 			EndIf
 		Next
 		If $FILEERROR Then
-			Return SetError ( 2 , 0 , $SIZE & "|" & $REMOTESIZE & "|1||2|" & LANG ( "Update" , "SaveFileFailed" , "保存已下载的文件出错" ) )
+			Return SetError ( 2 , 0 , $SIZE & "|" & $REMOTESIZE & "|1||2|" & LANG ( "Update" , "SaveFileFailed" , "Save data failed" ) )
 		EndIf
 		If Not $LIVETHREADS And $ERRORTHREADS Then
 			Return SetError ( 10 , 0 , $SIZE & "|" & $REMOTESIZE & "|1||10|" )
@@ -5010,9 +4948,9 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 	_LOG ( "download: " & $IDONE & " bytes in " & $IELAPSED & "s (" & Int ( $IDONE / 1024 / $IELAPSED ) & " KB/s, " & $THREADS & " segments)" )
 	FileSetAttrib ( $LOCALFILE , "+A" )
 	If $REMOTESIZE And $REMOTESIZE <> FileGetSize ( $LOCALFILE ) Then
-		Return SetError ( 3 , 0 , $SIZE & "|" & $REMOTESIZE & "|1||3|" & LANG ( "Update" , "InstallerSizeError" , "已下载的浏览器安装包大小不正确" ) )
+		Return SetError ( 3 , 0 , $SIZE & "|" & $REMOTESIZE & "|1||3|" & LANG ( "Update" , "InstallerSizeError" , "Downloaded file size error" ) )
 	Else
-		Return SetError ( 0 , 0 , $SIZE & "|" & $REMOTESIZE & "|1|1||" & LANG ( "Update" , "ChromeDownloadFinished" , "浏览器下载完成" ) )
+		Return SetError ( 0 , 0 , $SIZE & "|" & $REMOTESIZE & "|1|1||" & LANG ( "Update" , "ChromeDownloadFinished" , "Browser download finished" ) )
 	EndIf
 EndFunc
 Func CREATETHREAD ( $URL , $HHTTPOPEN , $RANGE = "" )
@@ -5059,7 +4997,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	; "Variable used without being declared" at runtime.
 	If Not FileExists ( $TEMPDIR ) Then DirCreate ( $TEMPDIR )
 	If $CHROMEINSTALLER = "" Then $CHROMEINSTALLER = $TEMPDIR & "\installer.exe"
-	$LANGEXTRACTINGCHROME = LANG ( "Update" , "ExtractingChrome" , "正在提取程序文件" )
+	$LANGEXTRACTINGCHROME = LANG ( "Update" , "ExtractingChrome" , "Extracting files" )
 	If IsHWnd ( $HSETTINGS ) Then
 		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGEXTRACTINGCHROME & " ..." )
 	Else
@@ -5096,7 +5034,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	EndIf
 	If Not $IPACKETOK Then
 		_LOG ( "archive failed integrity test: " & $CHROMEINSTALLER )
-		_SHOWERROR ( LANG ( "Update" , "ArchiveCorrupt" , "下载的更新包不完整或已损坏，请重试。" ) , 64 )
+		_SHOWERROR ( LANG ( "Update" , "ArchiveCorrupt" , "The downloaded update package is incomplete or corrupt. Please try again." ) , 64 )
 		If FileExists ( $CHROMEINSTALLER ) Then FileDelete ( $CHROMEINSTALLER )
 		DirRemove ( $TEMPDIR , 1 )
 		Return SetError ( 1 , 0 , 0 )
@@ -5211,7 +5149,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		$CHROMEPATH = RELATIVEPATH ( $CHROMEDIR & "\" & $CHROMEEXE )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 	Else
-		_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" )  )
+		_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "The program is not compatible, please manually decompress and install!" )  )
 		DirRemove ( $TEMPDIR , 1 )
 		Return SetError ( 1 , 0 , 0 )
 	EndIf
@@ -5230,7 +5168,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		WEnd
 		FileClose ( $SEARCH )
 		If $LATEST = "" Then
-			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "The program is not compatible, please manually decompress and install!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
@@ -5387,7 +5325,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 		Else
-			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "未适配该程序，请手动解压安装！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "The program is not compatible, please manually decompress and install!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
@@ -5412,7 +5350,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	_LOG ( "install: detection pass 1 done" )
 	If $ISEDGE = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\" & $LATEST & "\msedge.exe" ) Or Not FileExists ( $TEMPDIR & "\Chrome-bin\" & $LATEST & "\msedge.dll" ) Then
-			_INSTALLFAIL ( LANG ( "Update" , "ExtractEdgeFailed" , "提取 MicroSoft Edge 程序文件失败！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractEdgeFailed" , "Failed to extract MicroSoft Edge program files!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5424,7 +5362,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISVIVALDI = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Vivaldi-bin\vivaldi.exe" ) Then
-			_INSTALLFAIL ( LANG ( "Update" , "ExtractVivaldiFailed" , "提取 Vivaldi 程序文件失败！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractVivaldiFailed" , "Failed to extract Vivaldi program files!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5437,7 +5375,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISFIREFOX = 1 Then
 		If Not FileExists ( $TEMPDIR & "\core\firefox.exe" ) Then
-			_INSTALLFAIL ( LANG ( "Update" , "ExtractFirefoxFailed" , "提取 Firefox 程序文件失败！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractFirefoxFailed" , "Failed to extract Firefox program files!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5449,7 +5387,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISCENT = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\safemode.bat" ) Then
-			_INSTALLFAIL ( LANG ( "Update" , "ExtractCentFailed" , "提取 Cent 程序文件失败！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractCentFailed" , "Failed to extract Cent program files!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5462,7 +5400,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		EndIf
 	ElseIf $ISCENTPRO = 1 Then
 		If Not FileExists ( $TEMPDIR & "\safemode.bat" ) Then
-			_INSTALLFAIL ( LANG ( "Update" , "ExtractCentFailed" , "提取 Cent 程序文件失败！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractCentFailed" , "Failed to extract Cent program files!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5480,7 +5418,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		_MOVETEMPCONTENTS ( $TEMPDIR , $CHROMEDIR & "\~updated" )
 	ElseIf $ISBRAVE = 1 Then
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\brave.exe" ) Then
-			_INSTALLFAIL ( LANG ( "Update" , "ExtractBraveFailed" , "提取 Brave 程序文件失败！" )  )
+			_INSTALLFAIL ( LANG ( "Update" , "ExtractBraveFailed" , "Failed to extract Brave program files!" )  )
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
 		Else
@@ -5505,9 +5443,9 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	Else
 		If Not FileExists ( $TEMPDIR & "\Chrome-bin\chrome.exe" ) Then
 			If $ISCHROME = 1 Then
-				_INSTALLFAIL ( LANG ( "Update" , "ExtractChromeFailed" , "提取 Google Chrome 程序文件失败！" )  )
+				_INSTALLFAIL ( LANG ( "Update" , "ExtractChromeFailed" , "Failed to extract Google Chrome program files!" )  )
 			ElseIf $ISCHROMIUM = 1 Then
-				_INSTALLFAIL ( LANG ( "Update" , "ExtractChromiumFailed" , "提取 Chromium 程序文件失败！" )  )
+				_INSTALLFAIL ( LANG ( "Update" , "ExtractChromiumFailed" , "Failed to extract Chromium program files!" )  )
 			EndIf
 			DirRemove ( $TEMPDIR , 1 )
 			Return SetError ( 1 , 0 , 0 )
@@ -5543,7 +5481,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 			_LOG ( "unpacked " & $SUNPACKED & " ok" )
 		EndIf
 	EndIf
-	$LANGUPDATECLOSECHROME = LANG ( "Update" , "UpdateCloseChrome" , "是否关闭 Chrome 浏览器以完成更新？\n点击“是”强制关闭浏览器，点击“否”推迟到下次启动时应用更新。" )
+	$LANGUPDATECLOSECHROME = LANG ( "Update" , "UpdateCloseChrome" , "Do you want to close Browser to finish the update?\nClick ""Yes"" to close Browser and apply the update, or ""No"" to delay to next startup." )
 	$CHROMEISRUNNING = CHROMEISRUNNING ( $CHROMEPATH , StringFormat ( $LANGUPDATECLOSECHROME , 0 ) )
 	If $CHROMEISRUNNING Then Return
 	Return APPLYUPDATE ( )
@@ -5556,13 +5494,13 @@ Func APPLYUPDATE ( )
 	EndIf
 	If Not $SAPPLYOK Then
 		_LOG ( "apply refused: incomplete tree for " & $CHROMEEXE )
-		_SHOWERROR ( LANG ( "Update" , "ApplyIncomplete" , "更新文件不完整，已取消本次更新，原浏览器未受影响。" ) , 64 )
+		_SHOWERROR ( LANG ( "Update" , "ApplyIncomplete" , "The extracted update is incomplete. This update was cancelled and your browser was not touched." ) , 64 )
 		If FileExists ( $CHROMEDIR & "\~updated" ) Then DirRemove ( $CHROMEDIR & "\~updated" , 1 )
 		If FileExists ( $CHROMEDIR & "\~update" ) Then DirRemove ( $CHROMEDIR & "\~update" , 1 )
 		ENDUPDATE ( )
 		Return ""
 	EndIf
-	$LANGAPPLYUPDATE = LANG ( "Update" , "ApplyUpdate" , "正在应用浏览器更新" )
+	$LANGAPPLYUPDATE = LANG ( "Update" , "ApplyUpdate" , "Applying Browser update" )
 	If IsHWnd ( $HSETTINGS ) Then
 		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGAPPLYUPDATE & " ..." )
 	ElseIf @TrayIconVisible Then
@@ -5650,40 +5588,40 @@ Func APPLYUPDATE ( )
 	If StringInStr ( $BROWSERTYPE , "Edge" ) Then
 		GUICtrlSetData ( $HLATESTCHROMEVER , $EDGEFILEVERSION )
 	ElseIf StringInStr ( $BROWSERTYPE , "Vivaldi" ) Then
-		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "VivaldiDownloadUrl" , "Vivaldi下载地址" ) ) )
+		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "VivaldiDownloadUrl" , "Vivaldi download address" ) ) )
 	ElseIf StringInStr ( $BROWSERTYPE , "Firefox" ) Then
-		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "FirefoxDownloadUrl" , "Firefox下载地址" ) ) )
+		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "FirefoxDownloadUrl" , "Firefox download address" ) ) )
 	ElseIf StringInStr ( $BROWSERTYPE , "Brave" ) Then
 		GUICtrlSetData ( $HLATESTCHROMEVER , $BRAVEFILEVERSION )
 	ElseIf StringInStr ( $BROWSERTYPE , "Cent" ) Then
-		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "CentDownloadUrl" , "Cent下载地址" ) ) )
+		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "CentDownloadUrl" , "Cent download address" ) ) )
 	Else
 		GUICtrlSetData ( $HLATESTCHROMEVER , $CHROMEFILEVERSION )
 	EndIf
 	If FileExists ( $CHROMEDIR & "\msedge.dll" ) Then
-		$LANGUPDATEDTO = LANG ( "Update" , "EdgeUpdatedTo" , "MicroSoft Edge 浏览器已更新至 %s!" )
+		$LANGUPDATEDTO = LANG ( "Update" , "EdgeUpdatedTo" , "MicroSoft Edge browser has been updated!" )
 		MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGUPDATEDTO , $EDGEFILEVERSION ) , 0 , $HSETTINGS )
 	ElseIf FileExists ( $CHROMEDIR & "\vivaldi.dll" ) Then
-		$LANGUPDATEDTO = LANG ( "Update" , "VivaldiUpdatedTo" , "Vivaldi 浏览器已更新至 %s!" )
+		$LANGUPDATEDTO = LANG ( "Update" , "VivaldiUpdatedTo" , "Vivaldi browser has been updated to %s!" )
 		MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGUPDATEDTO , $VIVALDIFILEVERSION ) , 0 , $HSETTINGS )
 	ElseIf FileExists ( $CHROMEDIR & "\firefox.exe" ) Then
-		$LANGUPDATEDTO = LANG ( "Update" , "FirefoxUpdatedTo" , "Firefox 浏览器已更新至 %s!" )
+		$LANGUPDATEDTO = LANG ( "Update" , "FirefoxUpdatedTo" , "Firefox browser has been updated to %s!" )
 		MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGUPDATEDTO , $FIREFOXFILEVERSION ) , 0 , $HSETTINGS )
 	ElseIf FileExists ( $CHROMEDIR & "\brave.exe" ) Then
-		$LANGUPDATEDTO = LANG ( "Update" , "BraveUpdatedTo" , "Brave 浏览器已更新至 %s!" )
+		$LANGUPDATEDTO = LANG ( "Update" , "BraveUpdatedTo" , "Brave browser has been updated to %s!" )
 		MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGUPDATEDTO , $BRAVEFILEVERSION ) , 0 , $HSETTINGS )
 	ElseIf FileExists ( $CHROMEDIR & "\safemode.bat" ) Then
-		$LANGUPDATEDTO = LANG ( "Update" , "CentUpdatedTo" , "Cent 浏览器已更新至 %s!" )
+		$LANGUPDATEDTO = LANG ( "Update" , "CentUpdatedTo" , "Cent browser has been updated to %s!" )
 		MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGUPDATEDTO , $CHROMEFILEVERSION ) , 0 , $HSETTINGS )
 	Else
 		Local $COMPANY = FileGetVersion ( $CHROMEDIR & "\" & $CHROMEEXE , "CompanyName" )
 		Local $DESCRIPTION = FileGetVersion ( $CHROMEDIR & "\" & $CHROMEEXE , "FileDescription" )
 		If StringInStr ( $COMPANY , "Google" , 2 ) Or StringInStr ( $DESCRIPTION , "Google" , 2 ) Then
-			$LANGUPDATEDTO = LANG ( "Update" , "ChromeUpdatedTo" , "Google Chrome 浏览器已更新至 %s %s !" )
+			$LANGUPDATEDTO = LANG ( "Update" , "ChromeUpdatedTo" , "Google Chrome Browser has been updated to %s !" )
 		ElseIf StringInStr ( $COMPANY , "Chromium" , 2 ) Or StringInStr ( $DESCRIPTION , "Chromium" , 2 ) Then
-			$LANGUPDATEDTO = LANG ( "Update" , "ChromiumUpdatedTo" , "Chromium 浏览器已更新至 %s %s !" )
+			$LANGUPDATEDTO = LANG ( "Update" , "ChromiumUpdatedTo" , "Chromium Browser has been updated to %s !" )
 		Else
-			$LANGUPDATEDTO = LANG ( "Update" , "ChromiumUpdatedTo" , "11Chromium 浏览器已更新至 %s %s !" )
+			$LANGUPDATEDTO = LANG ( "Update" , "ChromiumUpdatedTo" , "Chromium Browser has been updated to %s !" )
 		EndIf
 		MsgBox ( 64 , "MyBrowser" , StringFormat ( $LANGUPDATEDTO , $CHROMEFILEVERSION ) , 0 , $HSETTINGS )
 	EndIf
@@ -5710,8 +5648,8 @@ Func APPLYUPDATE ( )
 			EndIf
 			FileDelete ( $CHROMEDIR & "\" & $CHROMEEXE & "~" )
 			IniWrite ( $INIFILE , "Settings" , "GreenChrome" , 1 )
-			GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "解除GreenChrome" ) )
-			GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "解除并删除GreenChrome" ) )
+			GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "Detach GreenChrome" ) )
+			GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "Detach and delete GreenChrome" ) )
 			GUICtrlSetState ( $GCSETTING , $GUI_ENABLE )
 			GUICtrlSetState ( $SETCPP , $GUI_DISABLE )
 			GUICtrlSetState ( $CPPAUTOSET , $GUI_DISABLE )
@@ -5732,8 +5670,8 @@ Func APPLYUPDATE ( )
 				EndIf
 				FileDelete ( $CHROMEDIR & "\" & $CHROMEEXE & "~" )
 				IniWrite ( $INIFILE , "Settings" , "GreenChrome" , 1 )
-				GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "解除GreenChrome" ) )
-				GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "解除并删除GreenChrome" ) )
+				GUICtrlSetData ( $SETGC , LANG ( "GUI" , "setgcoff" , "Detach GreenChrome" ) )
+				GUICtrlSetTip ( $SETGC , LANG ( "GUI" , "setgcoffTips" , "Detach and delete GreenChrome" ) )
 				GUICtrlSetState ( $GCSETTING , $GUI_ENABLE )
 			ElseIf FileExists ( $CHROMEDIR & "\" & $CHROMEEXE & "#" ) Then
 				If Not ProcessExists ( """" & $CHROMEEXE & """" ) Then FileDelete ( $CHROMEDIR & "\" & $CHROMEEXE & "#" )
@@ -5774,7 +5712,7 @@ Func APPLYUPDATE ( )
 		EndIf
 		FileDelete ( $SETDLL )
 	EndIf
-	$MSG = MsgBox ( 64 + 4 , "MyBrowser" , $BROWSERTYPE & LANG ( "Update" , "IfCreateChromeShortcut" , "是否创建快捷方式到桌面(不支持中文路径)" ) , 0 , $HSETTINGS )
+	$MSG = MsgBox ( 64 + 4 , "MyBrowser" , $BROWSERTYPE & LANG ( "Update" , "IfCreateChromeShortcut" , "Whether to create a shortcut to the desktop(Does not support Chinese paths)" ) , 0 , $HSETTINGS )
 	If $MSG = 6 Then
 		CREATECHROMESHORTCUT ( )
 	EndIf
@@ -5799,25 +5737,25 @@ Func ENDUPDATE ( )
 		If FileExists ( $TEMPDIR ) Then
 			$CMD = "del /s /f /q """ & $TEMPDIR & "*.*"" && rd /s /q """ & $TEMPDIR & """"
 			If Not Run ( @ComSpec & " /c " & $CMD , "" , @SW_HIDE ) Then
-				MsgBox ( 0 , "Error" , LANG ( "Update" , "DeleteFail" , "删除 ~update 文件夹失败。" ) )
+				MsgBox ( 0 , "Error" , LANG ( "Update" , "DeleteFail" , "Failed to delete ""~update"" folder." ) )
 			EndIf
 		EndIf
 	EndIf
 	If IsHWnd ( $HSETTINGS ) Then
-		GUICtrlSetData ( $HCHECKUPDATE , LANG ( "GUI" , "UpdateNow" , "立即更新" ) )
+		GUICtrlSetData ( $HCHECKUPDATE , LANG ( "GUI" , "UpdateNow" , "Update Now" ) )
 		GUICtrlSetState ( $HSETTINGSOK , $GUI_ENABLE )
 		GUICtrlSetState ( $HSETTINGSAPPLY , $GUI_ENABLE )
-		If GUICtrlRead ( $SETGC ) = StringFormat ( LANG ( "GUI" , "setgcoff" , "解除GreenChrome" ) ) Then
+		If GUICtrlRead ( $SETGC ) = StringFormat ( LANG ( "GUI" , "setgcoff" , "Detach GreenChrome" ) ) Then
 			GUICtrlSetState ( $SETGC , $GUI_ENABLE )
 		EndIf
-		$LANGSETTINGSTIPS = StringFormat ( LANG ( "GUI" , "SettingsTips" , "双击软件目录下的 ""%s.vbs"" 文件可显示此窗口" ) , $APPNAME )
+		$LANGSETTINGSTIPS = StringFormat ( LANG ( "GUI" , "SettingsTips" , "Double click ""%s.vbs"" will show this window again" ) , $APPNAME )
 		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGSETTINGSTIPS )
 	EndIf
 	$ISUPDATING = 0
 EndFunc
 Func EXITAPP ( )
 	If $ISUPDATING Then
-		Local $MSG = MsgBox ( 292 , "MyBrowser" , StringFormat ( LANG ( "Update" , "ExitConfirm" , "浏览器正在更新，确定要取消更新并退出吗？" ) ) , 0 , $HSETTINGS )
+		Local $MSG = MsgBox ( 292 , "MyBrowser" , StringFormat ( LANG ( "Update" , "ExitConfirm" , "Browser is updating!\nDo you want to cancel the update and exit this program?" ) ) , 0 , $HSETTINGS )
 		If $MSG = 7 Then Return
 		ENDUPDATE ( )
 	ElseIf ProcessExists ( $ITHREADPID ) Then

@@ -1,6 +1,10 @@
 # Translating MyBrowser
 
-Every interface string lives in a language file: **224 keys across 3 sections.**
+The interface ships in English only. A translation is still possible without a rebuild:
+drop `Lang\<code>.ini` next to the exe, copy the keys from `resources/en-US.ini`, and the
+launcher loads it on the next start.
+
+The tables below list every key and its English default.
 
 ## Add a language
 
@@ -26,7 +30,7 @@ The launcher reads the file and never overwrites it, so your translation survive
 
 ### AppUpdate
 
-| Key | Default (Chinese) |
+| Key | Default (English) |
 |---|---|
 | `CancelUpdate` | 取消更新 |
 | `DownloadTips` | 点击图标可查看下载进度 |
@@ -40,7 +44,7 @@ The launcher reads the file and never overwrites it, so your translation survive
 
 ### GUI
 
-| Key | Default (Chinese) |
+| Key | Default (English) |
 |---|---|
 | `About` | 关于 |
 | `About1` | QQ:970852638 |
@@ -216,7 +220,7 @@ The launcher reads the file and never overwrites it, so your translation survive
 
 ### Update
 
-| Key | Default (Chinese) |
+| Key | Default (English) |
 |---|---|
 | `ApplyIncomplete` | 更新文件不完整，已取消本次更新，原浏览器未受影响。 |
 | `ApplyUpdate` | 正在应用浏览器更新 |
