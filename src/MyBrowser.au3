@@ -1053,7 +1053,6 @@ EndFunc
 Func BOSSKEY ( )
 	Local $I   ; loop counter
 	Local $ALIST
-	$PID
 	If $CHROMEISHIDDEN Then
 		RESUMEWINDOWS ( )
 	Else
@@ -1088,7 +1087,6 @@ Func RESUMEWINDOWS ( )
 		TraySetState ( 2 )
 	EndIf
 	Local $ALIST
-	$PID
 	$ALIST = WinList ( "[REGEXPCLASS:(?i)Chrome; REGEXPTITLE:\S+]" )
 	If $ALIST [ 0 ] [ 0 ] < 1 Then Return
 	For $I = 1 To $ALIST [ 0 ] [ 0 ]
@@ -1183,7 +1181,6 @@ Func CLOSEREGHANDLE ( )
 EndFunc
 Func UPDATECHECK ( )
 	Local $UPDATED
-	$VAR
 	If $APPUPDATE <> 0 And _DATEDIFF ( "h" , $APPUPDATELASTCHECK , _NOWCALC ( ) ) >= 24 Then
 		CHECKAPPUPDATE ( )
 	EndIf
@@ -1275,7 +1272,6 @@ Func CREATESETTINGSSHORTCUT ( $FNAME )
 EndFunc
 Func CHECKDEFAULTBROWSER ( $BROWSERPATH )
 	Local $INTERNETCLIENT , $KEY , $I , $J , $REGWRITEERROR = 0
-	$VAR
 	If Not $CLIENTKEY Then
 		If @OSArch = "X86" Then
 			Local $AROOT [ 2 ] = [ "HKCU\SOFTWARE" , $HKLM_SOFTWARE_32 ]
@@ -1348,7 +1344,6 @@ Func CHECKDEFAULTBROWSER ( $BROWSERPATH )
 EndFunc
 Func FINDCHROMEPROGID ( $BROWSERPATH )
 	Local $I , $ID
-	$VAR
 	RegRead ( "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts" , "" )
 	If @error <> 1 Then
 		For $I = 0 To UBound ( $AFILEASSO ) - 1
@@ -1384,7 +1379,6 @@ Func FINDCHROMEPROGID ( $BROWSERPATH )
 EndFunc
 Func CHECKAPPUPDATE ( )
 	Local $UPDATEINFO , $MATCH , $LATESTAPPVER , $UPDATE , $URL , $UPDATED
-	$MSG
 	Local $FLAG_URL = "url" , $FLAG_UPDATE = "update"
 	If @AutoItX64 Then
 		$FLAG_URL &= "_x64"
@@ -2472,7 +2466,6 @@ Func GUI_SETTINGSOK ( )
 EndFunc
 Func GUI_SETTINGSAPPLY ( )
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
-	$MSG , $VAR
 	FileChangeDir ( @ScriptDir )
 	Opt ( "ExpandEnvStrings" , 0 )
 	$CHROMEPATH = RELATIVEPATH ( GUICtrlRead ( $HCHROMEPATH ) )
@@ -3088,7 +3081,6 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 		_KILLTHREAD ( $ITHREADPID )
 	EndIf
 	Local $ADLINFO [ 6 ]
-	$RESPONSETIMER
 	GUI_SETPROXY ( )
 	$LATESTCHROMEVER = ""
 	$LATESTCHROMEURLS = ""
@@ -4328,12 +4320,10 @@ EndFunc
 Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $INIFILE = "MyBrowser.ini" , $PROXY = "" )
 	Local $I , $CFTI   ; loop counter
 	Local $HOST , $URLBASE , $LATESTVER , $LATESTURLS
-	$VAR
 	Local $HTTP = "https"
 	Local $OSARCH = StringLower ( @OSArch )
 	$X86 = $X86 * 1
 	AdlibRegister ( "ResetTimer" , 1000 )
-	$SPROXY
 	If StringInStr ( $PROXY , "HTTP:" ) == 1 Then
 		$ARR = StringSplit ( $PROXY , ":" , 2 )
 		; A proxy string without a port used to index past the end of the array.
@@ -5010,7 +5000,6 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 		$DOWNLOADINFO [ $I ] [ 4 ] = $ATHREAD [ 1 ]
 	Next
 	Local $N , $DATA , $RECVERROR , $RECVLEN , $BYTES
-	$MSG
 	Local $IREAD = 0 , $IDONE = 0 , $IELAPSED = 0
 	Local $THREADS = UBound ( $DOWNLOADINFO )
 	Local $T = TimerInit ( )
@@ -6021,7 +6010,6 @@ Func RELATIVEPATH ( $PATH )
 	If StringRight ( $PATH , 1 ) <> "\" Then $PATH &= "\"
 	Local $R = ".\"
 	Local $DIR = @ScriptDir & "\"
-	$POS
 	; The original loop had no cap and never returned on some inputs, which froze the
 	; install. Same algorithm, bounded.
 	Local $IGUARD = 0
@@ -6054,7 +6042,6 @@ Func FULLPATH ( $PATH )
 		$PATH = $DIR & "\" & $PATH
 	Else
 		Local $I , $N
-		$POS
 		$PATH = StringReplace ( $PATH , "..\" , "" )
 		$N = @extended
 		For $I = 1 To $N

@@ -147,7 +147,6 @@ Func VERSIONCOMPARE ( $V1 , $V2 )
 EndFunc
 Func CHECKPREFS ( )
 	Local $CFG
-	$VAR
 	Local $PREFS = FileRead ( $USERDATADIR & "\prefs.js" )
 	If Not StringRegExp ( $PREFS , "(?i)(?m)^\Quser_pref(""browser.shell.checkDefaultBrowser"",\E *\Qfalse);\E" ) Then
 		$CFG &= "pref(""browser.shell.checkDefaultBrowser"", false);" & @CRLF
@@ -261,7 +260,6 @@ Func APPIDFROMREGISTRY ( )
 EndFunc
 Func FIREFOXCHECKDEFAULTBROWSER ( $BROWSERPATH )
 	Local $INTERNETCLIENT , $KEY , $I , $J , $REGWRITEERROR = 0
-	$VAR
 	If Not $CLIENTKEY Then
 		If @OSArch = "X86" Then
 			Local $AROOT [ 2 ] = [ "HKCU\SOFTWARE" , $HKLM_SOFTWARE_32 ]
