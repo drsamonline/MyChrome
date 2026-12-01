@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.99_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.99.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.99_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.100_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.100.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.100_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.99_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.100_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,22 +119,21 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.99
+## What's new in 3.9.100
 
-**Portable folders, and the shared install variables declared.**
+**A diagnostic build.** Every statement between the last log line and the detection report
+now writes a checkpoint naming its own source line:
 
-| Folder | Holds |
-|---|---|
-| `Profile\` | browser profile (was `App\Profiles\`) |
-| `Data\` | data the app keeps |
-| `Temp\` | downloads and staging (was `App\~update`) |
+```
+install: pass 1 chain closed
+ckpt 5371        <- the statement about to run
+```
 
-All three are created beside the exe on every start. Nothing the app writes goes to the user
-profile — a build check fails if it does.
+The last checkpoint in `MyBrowser.log` names the exact statement that raised the error, so
+the next report needs no line-number arithmetic.
 
-**The 42 names the install path shares between functions are now declared at file scope**
-with defaults. They used to be created on first assignment, so a read before that point
-raised *"Variable used without being declared"* — the error in every crash report.
+Also included: the 42 shared install variables declared at file scope (3.9.99), the 40 loop
+counters (3.9.98), and portable `Profile\`, `Data\`, `Temp\`.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -225,7 +224,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.99_source.7z`.
+`MyBrowser_v3.9.100_source.7z`.
 
 ## Lineage
 

@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.100
+
+- Diagnostic build: numbered checkpoints name the failing statement in the log.
+
 ## 3.9.99
 
 - Portable `Profile\`, `Data\` and `Temp\` beside the exe; the 42 shared install variables are declared at file scope.
@@ -123,6 +127,10 @@ Every release, newest first. Full notes and downloads on the
 ## 3.9.86
 
 - English only: Chinese defaults replaced, `zh-TW.ini` deleted, translator email removed, About window rewritten.
+
+## 3.9.100
+
+- Diagnostic build: numbered checkpoints name the failing statement in the log.
 
 ## 3.9.99
 
