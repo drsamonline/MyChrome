@@ -72,6 +72,10 @@ Every release, newest first. Full notes and downloads on the
 
 - English only: Chinese defaults replaced, `zh-TW.ini` deleted, translator email removed, About window rewritten.
 
+## 3.9.86
+
+- English only: Chinese defaults replaced, `zh-TW.ini` deleted, translator email removed, About window rewritten.
+
 ## 3.9.85
 
 - Install variables are declared at file scope, which ends the declaration error.

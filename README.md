@@ -121,14 +121,14 @@ archives are already confirmed.
 
 ## What's new in 3.9.86
 
-- **English only, with no Chinese left anywhere.** 271 interface strings whose defaults were
+- **English only, with no Chinese left anywhere.** 278 interface strings whose defaults were
   Chinese now default to their English text; `resources/zh-TW.ini` is deleted; the language
   resolver, the update-check payload and the Firefox download URL no longer mention `zh-CN`.
 
 - **The translator's email is gone** from the language file.
 
-- **A real About window.** Clicking the version opens author, project, documentation and
-  licence — replacing a list of download links and a QQ number.
+- **A real About window.** Clicking the version shows the author, the project, the
+  documentation and the licence, replacing a list of download links and a QQ number.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)

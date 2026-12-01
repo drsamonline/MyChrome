@@ -1070,8 +1070,7 @@ Func RESUMEWINDOWS ( )
 	EndIf
 EndFunc
 Func LANGCHECK ( )
-	; English only. Any Lang\<code>.ini the user drops in is still honoured, so a
-	; translation can be added without a rebuild, but nothing selects Chinese any more.
+	; English only. A Lang\<code>.ini the user drops in is still honoured.
 	Local $LNGFILE = ""
 	If FileExists ( @ScriptDir & "\Lang\en-US.ini" ) Then $LNGFILE = @ScriptDir & "\Lang\en-US.ini"
 	If Not FileExists ( @ScriptDir & "\Lang" ) Then DirCreate ( @ScriptDir & "\Lang\" )
@@ -1348,11 +1347,7 @@ Func CHECKAPPUPDATE ( )
 	If @AutoItX64 Then
 		$FLAG_URL &= "_x64"
 	EndIf
-	If $LANGFILE Then
-		Else
-			$FLAG_UPDATE &= "_en-US"
-		EndIf
-	EndIf
+		$FLAG_UPDATE &= "_en-US"
 	$APPUPDATELASTCHECK = _NOWCALC ( )
 	IniWrite ( $INIFILE , "Settings" , "AppUpdateLastCheck" , $APPUPDATELASTCHECK )
 	If $PROXYTYPE = "SYSTEM" Then
@@ -2301,7 +2296,7 @@ Func GUI_LANGSUPPORT ( )
 	EndIf
 EndFunc
 Func GUI_LANGUAGEEVENT ( )
-	; The interface is English only, so there is nothing to switch.
+	; The interface is English only; there is nothing to switch.
 EndFunc
 Func GUI_SAVELANG ( )
 	; Kept so an older ini still has something to call. The interface is English only.
@@ -3096,14 +3091,14 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 	EndIf
 EndFunc
 Func OPENWEBSITE ( )
-	; About. Author, project links and the licence, in one small window.
+	; About: author, project, documentation, licence.
 	Global $HMAINGUI = GUICreate ( "About MyBrowser" , 460 , 300 )
 	GUISetFont ( 9 , 400 , 0 , "Segoe UI" , $HMAINGUI )
 	GUISetBkColor ( 0xFFFFFF , $HMAINGUI )
 
 	GUICtrlCreateLabel ( "MyBrowser" , 20 , 18 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 16 , 600 , 0 , "Segoe UI" )
-	GUICtrlCreateLabel ( "Portable browser launcher  ·  version " & $APPVERSION , 20 , 46 , - 1 , - 1 )
+	GUICtrlCreateLabel ( "Portable browser launcher  -  version " & $APPVERSION , 20 , 46 , - 1 , - 1 )
 
 	GUICtrlCreateLabel ( "Author" , 20 , 84 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
@@ -3114,7 +3109,7 @@ Func OPENWEBSITE ( )
 	Global $LABEL1 = GUICtrlCreateLabel ( "github.com/drsamonline/MyChrome" , 20 , 150 , - 1 , - 1 )
 	GUICtrlSetCursor ( - 1 , 0 )
 	GUICtrlSetColor ( - 1 , 0x0B61A4 )
-	GUICtrlSetOnEvent ( - 1 , "Instructions" )
+	GUICtrlSetOnEvent ( - 1 , "AboutRepo" )
 
 	GUICtrlCreateLabel ( "Documentation" , 20 , 180 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
@@ -3125,18 +3120,26 @@ Func OPENWEBSITE ( )
 
 	GUICtrlCreateLabel ( "Licence" , 20 , 228 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
-	GUICtrlCreateLabel ( "GPL-3.0 — free software, no warranty" , 20 , 246 , - 1 , - 1 )
+	GUICtrlCreateLabel ( "GPL-3.0 - free software, no warranty" , 20 , 246 , - 1 , - 1 )
 
 	Global $LABEL3 = GUICtrlCreateButton ( "Close" , 360 , 258 , 80 , 26 )
 	GUICtrlSetOnEvent ( - 1 , "CloseWindow" )
 	GUISetOnEvent ( - 3 , "CloseWindow" , $HMAINGUI )
 	GUISetState ( @SW_SHOW , $HMAINGUI )
 EndFunc
+Func ABOUTREPO ( )
+	ShellExecute ( "https://github.com/drsamonline/MyChrome" )
+EndFunc
 Func ABOUTDOCS ( )
 	ShellExecute ( "https://drsamonline.github.io/MyChrome/" )
 EndFunc
 Func CLOSEWINDOW ( )
 	GUIDelete ( $HMAINGUI )
+EndFunc
+Func QQEVENT ( )
+	Local $STEXT = GUICtrlRead ( $LABEL1 )
+	ClipPut ( $STEXT )
+	MsgBox ( 0 , "MyBrowser" , LANG ( "GUI" , "CopyAlready" , "Text copied to clipboard:" ) & @CRLF & $STEXT )
 EndFunc
 Func CHROMEDOWNEVENT ( )
 	ShellExecute ( "https://www.google.com/chrome/" )
