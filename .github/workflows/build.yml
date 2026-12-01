@@ -103,8 +103,14 @@ jobs:
             Verify an asset: `certutil -hashfile <file> SHA256` against `SHA256SUMS.txt`,
             or check it at https://www.virustotal.com/gui/home/search
 
-            便攜式多瀏覽器啟動器，由原始碼建置。
-            Chrome 取自官方 Chrome for Testing；Firefox、Chromium、Brave、Vivaldi、Edge 取自各自官方來源。
+            **Support this project**
+
+            MyBrowser is free and GPL-3.0. If it saves you time, you can sponsor it:
+            https://github.com/sponsors/drsamonline
+
+            ---
+
+            Author: Dr Sohil Momin  ·  https://drsamonline.github.io/MyChrome/
 
       - name: Update package manifests
         if: startsWith(github.ref, 'refs/tags/v')

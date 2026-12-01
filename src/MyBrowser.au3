@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.87"
+Global Const $APPVERSION = "3.9.88"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -1921,6 +1921,10 @@ Case Else
 	GUICtrlSetOnEvent ( - 1 , "ExitApp" )
 	$HSETTINGSAPPLY = GUICtrlCreateButton ( LANG ( "GUI" , "Apply" , "Apply" ) , 420 , 471 , 70 , 25 )
 	GUICtrlSetOnEvent ( - 1 , "GUI_SettingsApply" )
+	; A visible way in to the About window. Clicking the version label worked, but nobody
+	; finds a link that does not look like one.
+	Local $HABOUTBTN = GUICtrlCreateButton ( LANG ( "GUI" , "About" , "About" ) , 20 , 471 , 70 , 25 )
+	GUICtrlSetOnEvent ( - 1 , "OPENWEBSITE" )
 	$LANGSETTINGSTIPS = StringFormat ( LANG ( "GUI" , "SettingsTips" , "Double click ""%s.vbs"" will show this window again" ) , $APPNAME )
 	$HSTAUSBAR = _GUICTRLSTATUSBAR_CREATE ( $HSETTINGS , - 1 , $LANGSETTINGSTIPS )
 	Opt ( "ExpandEnvStrings" , 1 )
@@ -3118,9 +3122,18 @@ Func OPENWEBSITE ( )
 	GUICtrlSetColor ( - 1 , 0x0B61A4 )
 	GUICtrlSetOnEvent ( - 1 , "AboutDocs" )
 
-	GUICtrlCreateLabel ( "Licence" , 20 , 228 , - 1 , - 1 )
+	GUICtrlCreateLabel ( "Licence" , 20 , 222 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
-	GUICtrlCreateLabel ( "GPL-3.0 - free software, no warranty" , 20 , 246 , - 1 , - 1 )
+	GUICtrlCreateLabel ( "GPL-3.0 - free software, no warranty" , 20 , 240 , - 1 , - 1 )
+
+	GUICtrlCreateLabel ( "Sponsor" , 250 , 132 , - 1 , - 1 )
+	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
+	Global $LABEL4 = GUICtrlCreateLabel ( "github.com/sponsors/drsamonline" , 250 , 150 , - 1 , - 1 )
+	GUICtrlSetCursor ( - 1 , 0 )
+	GUICtrlSetColor ( - 1 , 0x0B61A4 )
+	GUICtrlSetOnEvent ( - 1 , "AboutSponsor" )
+	GUICtrlCreateLabel ( "MyBrowser is free to use. If it saves you" , 250 , 180 , - 1 , - 1 )
+	GUICtrlCreateLabel ( "time, a sponsorship keeps it maintained." , 250 , 196 , - 1 , - 1 )
 
 	Global $LABEL3 = GUICtrlCreateButton ( "Close" , 360 , 258 , 80 , 26 )
 	GUICtrlSetOnEvent ( - 1 , "CloseWindow" )
@@ -3129,6 +3142,9 @@ Func OPENWEBSITE ( )
 EndFunc
 Func ABOUTREPO ( )
 	ShellExecute ( "https://github.com/drsamonline/MyChrome" )
+EndFunc
+Func ABOUTSPONSOR ( )
+	ShellExecute ( "https://github.com/sponsors/drsamonline" )
 EndFunc
 Func ABOUTDOCS ( )
 	ShellExecute ( "https://drsamonline.github.io/MyChrome/" )

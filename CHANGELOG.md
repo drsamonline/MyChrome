@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.88
+
+- About button in settings, sponsor link in About, release template cleaned of Chinese.
+
 ## 3.9.87
 
 - The last two Chinese defaults, in `helpers.au3`, are English. No Chinese remains in any source file.
@@ -75,6 +79,10 @@ Every release, newest first. Full notes and downloads on the
 ## 3.9.86
 
 - English only: Chinese defaults replaced, `zh-TW.ini` deleted, translator email removed, About window rewritten.
+
+## 3.9.88
+
+- About button in settings, sponsor link in About, release template cleaned of Chinese.
 
 ## 3.9.87
 
