@@ -567,6 +567,17 @@ Check '/doctor reports every local precondition' {
         } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
     }
 
+Check 'Profile, Data and Temp live under the app root' {
+        $au3 = Join-Path $root 'src\MyBrowser.au3'
+        $text = Get-Content $au3 -Raw
+        foreach ($folder in @('Profile','Data','Temp')) {
+            if ($text -notmatch [regex]::Escape("`"$folder`"")) { throw "the portable folder '$folder' is never created" }
+        }
+        if ($text -match '\$TEMPDIR = \$CHROMEDIR & "\\~update"') { throw 'staging still uses the browser folder, not Temp\' }
+        if ($text -match '@AppDataDir|@LocalAppDataDir|@UserProfileDir') { throw 'a path escapes to the user profile' }
+        'Profile, Data and Temp are created beside the exe'
+    }
+
 Check 'Every loop variable is declared' {
         # AutoIt raises "Variable used without being declared" for a For loop whose
         # counter has no Local, Global or parameter. Forty functions did this and every

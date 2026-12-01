@@ -14,6 +14,20 @@ Global $ZD = "" , $ZCO = "" , $COMPANY = "" , $DESCRIPTION = "" , $CFTDIR = ""
 Global $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1
 
 Global $CHROMEISRUNNING = 0
+; Variables the install and download path share between functions. They used to be
+; created on first assignment, which meant a read before that assignment raised
+; "Variable used without being declared" - the error every crash report showed.
+Global $ARESULTS = "" , $ASENDDATEPART = "" , $ASENDTIMEPART = "" , $ASSTARTTIMEPART = ""
+Global $ASTIMEPART = "" , $BINARYDATA = "" , $BRAVEFILEVERSION = "" , $BROWSERTYPE1 = ""
+Global $CHROMEPLUSPLUSDLL = "" , $CHROMEPLUSPLUSINI = "" , $CMD = "" , $EXE = ""
+Global $FILEHANDLE = - 1 , $FIREFOXFILEVERSION = "" , $FUGAI = "" , $FUGAI2 = ""
+Global $GREENCHROMEDLL = "" , $GREENCHROMEINI = "" , $ISBRAVEZIP = 0 , $LANGAPPLYUPDATE = ""
+Global $LANGCHROMENOTEXISTSTIPS = "" , $LANGEXTRACTINGCHROME = "" , $LANGSETTINGSTIPS = ""
+Global $LANGUPDATECLOSECHROME = "" , $LANGUPDATEDTO = "" , $LIST = "" , $MSG = ""
+Global $OBJITEM = 0 , $PACADDRESS = "" , $PAGE = "" , $PID = 0 , $PORT = ""
+Global $POS = 0 , $PROG = "" , $RESPONSETIMER = "" , $SETATEXT = "" , $SETDLL = ""
+Global $SPROXY = "" , $TEMPDIR = "" , $TIPS = "" , $VAR = "" , $VIVALDIFILEVERSION = ""
+
 Global $LANGUAGE = "en-US"
 Global $LANGFILE = LANGCHECK ( )
 Global $PROXYTYPE , $PROXYSEVER , $PROXYPORT
@@ -271,6 +285,17 @@ If Not FileExists ( $INIFILE ) Then
 	IniWrite ( $INIFILE , "Settings" , "LastChromePath" , "" )
 	IniWrite ( $INIFILE , "Settings" , "LastUserDataDir" , "" )
 EndIf
+; Portable layout: profile, data and temp all live beside the exe, so the app
+; leaves nothing on the machine it runs on.
+Local $I
+Local $APORTABLE [ 3 ] = [ "Profile" , "Data" , "Temp" ]
+For $I = 0 To 2
+	If Not FileExists ( @ScriptDir & "\" & $APORTABLE [ $I ] ) Then
+		DirCreate ( @ScriptDir & "\" & $APORTABLE [ $I ] )
+		_LOG ( "portable folder created: " & $APORTABLE [ $I ] )
+	EndIf
+Next
+
 $CHROMEPATH = IniRead ( $INIFILE , "Settings" , "ChromePath" , "" )
 $USERDATADIR = IniRead ( $INIFILE , "Settings" , "UserDataDir" , "" )
 ; E8: named profiles. ActiveProfile wins over UserDataDir, so one installation can keep
@@ -292,7 +317,7 @@ If $SACTIVEPROFILE <> "" Then
 		_LOG ( "profile name rejected: " & $SACTIVEPROFILE )
 		$SACTIVEPROFILE = ""
 	Else
-		$USERDATADIR = @ScriptDir & "\App\Profiles\" & $SACTIVEPROFILE
+		$USERDATADIR = @ScriptDir & "\Profile\" & $SACTIVEPROFILE
 		If Not FileExists ( $USERDATADIR ) Then DirCreate ( $USERDATADIR )
 	EndIf
 EndIf
@@ -1027,7 +1052,8 @@ Func TABPROCESS ( $HWND , $ACTION = $AU3_RCLICK , $MOUSEX = 0 , $MOUSEY = 0 )
 EndFunc
 Func BOSSKEY ( )
 	Local $I   ; loop counter
-	Local $ALIST , $PID
+	Local $ALIST
+	$PID
 	If $CHROMEISHIDDEN Then
 		RESUMEWINDOWS ( )
 	Else
@@ -1061,7 +1087,8 @@ Func RESUMEWINDOWS ( )
 		TraySetIcon ( )
 		TraySetState ( 2 )
 	EndIf
-	Local $ALIST , $PID
+	Local $ALIST
+	$PID
 	$ALIST = WinList ( "[REGEXPCLASS:(?i)Chrome; REGEXPTITLE:\S+]" )
 	If $ALIST [ 0 ] [ 0 ] < 1 Then Return
 	For $I = 1 To $ALIST [ 0 ] [ 0 ]
@@ -1155,7 +1182,8 @@ Func CLOSEREGHANDLE ( )
 	IniWrite ( $INIFILE , "Settings" , "LastUserDataDir" , $USERDATADIR )
 EndFunc
 Func UPDATECHECK ( )
-	Local $UPDATED , $VAR
+	Local $UPDATED
+	$VAR
 	If $APPUPDATE <> 0 And _DATEDIFF ( "h" , $APPUPDATELASTCHECK , _NOWCALC ( ) ) >= 24 Then
 		CHECKAPPUPDATE ( )
 	EndIf
@@ -1163,7 +1191,8 @@ Func UPDATECHECK ( )
 		If $UPDATEINTERVAL = 0 Then
 			$UPDATED = UPDATECHROME ( $CHROMEPATH , $CHANNEL )
 		Else
-			Local $VAR = _DATEDIFF ( "h" , $LASTCHECKUPDATE , _NOWCALC ( ) )
+			Local $LASTCHECKUPDATE , _NOWCALC ( ) )
+			$VAR = _DATEDIFF ( "h"
 			If $VAR >= $UPDATEINTERVAL Then
 				$UPDATED = UPDATECHROME ( $CHROMEPATH , $CHANNEL )
 			EndIf
@@ -1238,14 +1267,15 @@ Func CHECKPINNEDPROGRAMS ( $BROWSER_PATH )
 	FileClose ( $SEARCH )
 EndFunc
 Func CREATESETTINGSSHORTCUT ( $FNAME )
-	Local $VAR = FileRead ( $FNAME )
+	$VAR = FileRead ( $FNAME )
 	If $VAR <> "CreateObject(""shell.application"").ShellExecute "".\" & @ScriptName & """, ""-set""" Then
 		FileDelete ( $FNAME )
 		FileWrite ( $FNAME , "CreateObject(""shell.application"").ShellExecute "".\" & @ScriptName & """, ""-set""" )
 	EndIf
 EndFunc
 Func CHECKDEFAULTBROWSER ( $BROWSERPATH )
-	Local $INTERNETCLIENT , $KEY , $I , $J , $VAR , $REGWRITEERROR = 0
+	Local $INTERNETCLIENT , $KEY , $I , $J , $REGWRITEERROR = 0
+	$VAR
 	If Not $CLIENTKEY Then
 		If @OSArch = "X86" Then
 			Local $AROOT [ 2 ] = [ "HKCU\SOFTWARE" , $HKLM_SOFTWARE_32 ]
@@ -1317,7 +1347,8 @@ Func CHECKDEFAULTBROWSER ( $BROWSERPATH )
 	EndIf
 EndFunc
 Func FINDCHROMEPROGID ( $BROWSERPATH )
-	Local $I , $ID , $VAR
+	Local $I , $ID
+	$VAR
 	RegRead ( "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts" , "" )
 	If @error <> 1 Then
 		For $I = 0 To UBound ( $AFILEASSO ) - 1
@@ -1352,7 +1383,8 @@ Func FINDCHROMEPROGID ( $BROWSERPATH )
 	Return ""
 EndFunc
 Func CHECKAPPUPDATE ( )
-	Local $UPDATEINFO , $MATCH , $LATESTAPPVER , $MSG , $UPDATE , $URL , $UPDATED
+	Local $UPDATEINFO , $MATCH , $LATESTAPPVER , $UPDATE , $URL , $UPDATED
+	$MSG
 	Local $FLAG_URL = "url" , $FLAG_UPDATE = "update"
 	If @AutoItX64 Then
 		$FLAG_URL &= "_x64"
@@ -2440,7 +2472,7 @@ Func GUI_SETTINGSOK ( )
 EndFunc
 Func GUI_SETTINGSAPPLY ( )
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
-	Local $MSG , $VAR
+	$MSG , $VAR
 	FileChangeDir ( @ScriptDir )
 	Opt ( "ExpandEnvStrings" , 0 )
 	$CHROMEPATH = RELATIVEPATH ( GUICtrlRead ( $HCHROMEPATH ) )
@@ -2681,7 +2713,8 @@ Case Else
 		If StringInStr ( $PLATFORM , "mac" ) Or StringInStr ( $PLATFORM , "linux" ) Or StringInStr ( $PLATFORM , "android" ) Then
 		Else
 			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "No Browser found, please re-set the path or you can download it:\n%s\n\nDownload latest Browser now?" )
-			Local $MSG = MsgBox ( 36 , "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
+			Local "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
+			$MSG = MsgBox ( 36
 			If $MSG <> 6 Then
 				GUICtrlSetState ( $HCHROMEPATH , $GUI_FOCUS )
 				Return SetError ( 1 )
@@ -2695,7 +2728,7 @@ Case Else
 	If StringInStr ( IniRead ( $INIFILE , "Settings" , "BrowserType" , "" ) , "Firefox" ) Then
 		Local $CHANNEL = GUICtrlRead ( $HCHANNEL )
 		Local $CHANNELPATH = StringRegExpReplace ( $CHROMEPATH , "\\?[^\\]+$" , "" ) & "\defaults\pref\channel-prefs.js"
-		Local $VAR = FileRead ( $CHANNELPATH )
+		$VAR = FileRead ( $CHANNELPATH )
 		If Not StringInStr ( $VAR , "pref(""app.update.channel"", """ & $CHANNEL & """);" ) Then
 			FileDelete ( $CHANNELPATH )
 			FileWrite ( $CHANNELPATH , "// Changed by MyFirefox" & @CRLF & "pref(""app.update.channel"", """ & $CHANNEL & """);" & @CRLF )
@@ -2716,7 +2749,7 @@ Case Else
 						SplashTextOn ( "MyBrowser" , $LANGCOPYINGUSERDATA , 300 , 100 )
 						; Import only what is missing. Overwriting wholesale would replace the
 						; portable profile - logins, cookies, extensions - with the system one.
-						Local $VAR = DirCopy ( $DEFAULTUSERDATADIR , $USERDATADIR , 0 )
+						$VAR = DirCopy ( $DEFAULTUSERDATADIR , $USERDATADIR , 0 )
 						_LOG ( "profile import from " & $DEFAULTUSERDATADIR & " (no overwrite): " & $VAR )
 						SplashOff ( )
 						If $VAR Then
@@ -3055,7 +3088,7 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 		_KILLTHREAD ( $ITHREADPID )
 	EndIf
 	Local $ADLINFO [ 6 ]
-	Local $RESPONSETIMER
+	$RESPONSETIMER
 	GUI_SETPROXY ( )
 	$LATESTCHROMEVER = ""
 	$LATESTCHROMEURLS = ""
@@ -3417,7 +3450,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		GETIEPROXY ( $PROXYSEVER , $PROXYPORT )
 	EndIf
 	$ISUPDATING = 1
-	Local $MSG , $ERROR , $RESPONSETIMER , $ADLINFO [ 6 ]
+	$MSG , $ERROR , $RESPONSETIMER , $ADLINFO [ 6 ]
 	If Not $LATESTCHROMEVER Then
 		Do
 			$LATESTCHROMEVER = ""
@@ -3584,7 +3617,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	Local $UPDATED , $URLS , $ICANCEL
 	Local $LANGDOWNLOADINGCHROME = LANG ( "Update" , "DownloadingChrome" , "Downloading" )
 	$ISUPDATING = $LATESTCHROMEURLS
-	$TEMPDIR = $CHROMEDIR & "\~update"
+	$TEMPDIR = @ScriptDir & "\Temp\~update"
 	Local $LOCALFILE = $TEMPDIR & "\installer.exe"
 	; A partial download belongs to one version. Resuming it against a newer one
 	; produces an archive that fails the integrity test for no visible reason.
@@ -3702,7 +3735,8 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 	Return $UPDATED
 EndFunc
 Func CANCELUPDATE ( )
-	Local $MSG = MsgBox ( 292 , "MyBrowser" , LANG ( "Update" , "CancelUpdateConfirm" , "Browser update is in progress, are you sure you want to cancel the update?" ) )
+	Local "MyBrowser" , LANG ( "Update" , "CancelUpdateConfirm" , "Browser update is in progress, are you sure you want to cancel the update?" ) )
+	$MSG = MsgBox ( 292
 	If $MSG = 6 Then
 		$ISUPDATING = 0
 	EndIf
@@ -4293,12 +4327,13 @@ Func _CFT_GETLATEST ( $HHTTPOPEN , $CHANNEL , $NEED_X86 )
 EndFunc
 Func GET_LATEST_CHROME_VER ( $PLATFORM , $BROWSERTYPE , $CHANNEL , $X86 = 0 , $INIFILE = "MyBrowser.ini" , $PROXY = "" )
 	Local $I , $CFTI   ; loop counter
-	Local $HOST , $URLBASE , $VAR , $LATESTVER , $LATESTURLS
+	Local $HOST , $URLBASE , $LATESTVER , $LATESTURLS
+	$VAR
 	Local $HTTP = "https"
 	Local $OSARCH = StringLower ( @OSArch )
 	$X86 = $X86 * 1
 	AdlibRegister ( "ResetTimer" , 1000 )
-	Local $SPROXY
+	$SPROXY
 	If StringInStr ( $PROXY , "HTTP:" ) == 1 Then
 		$ARR = StringSplit ( $PROXY , ":" , 2 )
 		; A proxy string without a port used to index past the end of the array.
@@ -4870,7 +4905,8 @@ Func DOWNLOAD_CHROME ( $URLS , $LOCALFILE , $DOWNLOADTHREADS = 3 , $INIFILE = "M
 		_SETVAR ( "DLInfo" , "||1||1|" & LANG ( "Update" , "ConnectServerFailed" , "Connect to remote server failed" ) )
 		Return
 	Else
-		Local $TEMPDIR = StringMid ( $LOCALFILE , 1 , StringInStr ( $LOCALFILE , "\" , 0 , - 1 ) - 1 )
+		Local 1 , StringInStr ( $LOCALFILE , "\" , 0 , - 1 ) - 1 )
+		$TEMPDIR = StringMid ( $LOCALFILE
 		If Not FileExists ( $TEMPDIR ) Then DirCreate ( $TEMPDIR )
 		If FileExists ( $LOCALFILE ) Then FileDelete ( $LOCALFILE )
 		Local $HDLFILE = FileOpen ( $LOCALFILE , 25 )
@@ -4902,7 +4938,8 @@ Func DOWNLOAD_CHROME ( $URLS , $LOCALFILE , $DOWNLOADTHREADS = 3 , $INIFILE = "M
 EndFunc
 Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTPOPEN , ByRef $DOWNLOADINFO )
 	Local $I , $HEADER , $REMOTESIZE , $ATHREAD , $MATCH
-	Local $TEMPDIR = StringMid ( $LOCALFILE , 1 , StringInStr ( $LOCALFILE , "\" , 0 , - 1 ) - 1 )
+	Local 1 , StringInStr ( $LOCALFILE , "\" , 0 , - 1 ) - 1 )
+	$TEMPDIR = StringMid ( $LOCALFILE
 	Local $RESUME = IsArray ( $DOWNLOADINFO )
 	Local $LANGDOWNLOADINGCHROME = LANG ( "Update" , "DownloadingChrome" , "Downloading" )
 	If Not $RESUME Then
@@ -4972,7 +5009,8 @@ Func __DOWNLOADCHROME ( $URL , $LOCALFILE , $HDLFILE , $DOWNLOADTHREADS , $HHTTP
 		$DOWNLOADINFO [ $I ] [ 3 ] = $ATHREAD [ 0 ]
 		$DOWNLOADINFO [ $I ] [ 4 ] = $ATHREAD [ 1 ]
 	Next
-	Local $N , $DATA , $RECVERROR , $RECVLEN , $MSG , $BYTES
+	Local $N , $DATA , $RECVERROR , $RECVLEN , $BYTES
+	$MSG
 	Local $IREAD = 0 , $IDONE = 0 , $IELAPSED = 0
 	Local $THREADS = UBound ( $DOWNLOADINFO )
 	Local $T = TimerInit ( )
@@ -5183,7 +5221,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	$BROWSERTYPE = GUICtrlRead ( $HBROWSERTYPE )
 	$CHROMEPATH = FULLPATH ( $CHROMEPATH )
 	SPLITPATH ( $CHROMEPATH , $CHROMEDIR , $CHROMEEXE )
-	Local $TEMPDIR = $CHROMEDIR & "\~update"
+	$TEMPDIR = @ScriptDir & "\Temp\~update"
 	; Declared once, here: a Local inside a loop body is what raised
 	; "Variable used without being declared" at runtime.
 	If Not FileExists ( $TEMPDIR ) Then DirCreate ( $TEMPDIR )
@@ -5924,7 +5962,7 @@ Func ENDUPDATE ( )
 		WEnd
 	EndIf
 	If Not CHROMEISUPDATING ( $CHROMEDIR ) Then
-		Local $TEMPDIR = $CHROMEDIR & "\~update\"
+		$TEMPDIR = @ScriptDir & "\Temp\~update\"
 		If FileExists ( $TEMPDIR ) Then
 			$CMD = "del /s /f /q """ & $TEMPDIR & "*.*"" && rd /s /q """ & $TEMPDIR & """"
 			If Not Run ( @ComSpec & " /c " & $CMD , "" , @SW_HIDE ) Then
@@ -5946,7 +5984,8 @@ Func ENDUPDATE ( )
 EndFunc
 Func EXITAPP ( )
 	If $ISUPDATING Then
-		Local $MSG = MsgBox ( 292 , "MyBrowser" , StringFormat ( LANG ( "Update" , "ExitConfirm" , "Browser is updating!\nDo you want to cancel the update and exit this program?" ) ) , 0 , $HSETTINGS )
+		Local "MyBrowser" , StringFormat ( LANG ( "Update" , "ExitConfirm" , "Browser is updating!\nDo you want to cancel the update and exit this program?" ) ) , 0 , $HSETTINGS )
+		$MSG = MsgBox ( 292
 		If $MSG = 7 Then Return
 		ENDUPDATE ( )
 	ElseIf ProcessExists ( $ITHREADPID ) Then
@@ -5955,7 +5994,7 @@ Func EXITAPP ( )
 	Exit
 EndFunc
 Func SPLITPATH ( $PATH , ByRef $DIR , ByRef $FILE )
-	Local $POS = StringInStr ( $PATH , "\" , 0 , - 1 )
+	$POS = StringInStr ( $PATH , "\" , 0 , - 1 )
 	If $POS = 0 Then
 		$DIR = "."
 		$FILE = $PATH
@@ -5965,7 +6004,7 @@ Func SPLITPATH ( $PATH , ByRef $DIR , ByRef $FILE )
 	EndIf
 EndFunc
 Func FIREFOXSPLITPATH ( $PATH , ByRef $DIR , ByRef $FILE , $SPLITER = "\" )
-	Local $POS = StringInStr ( $PATH , $SPLITER , 0 , - 1 )
+	$POS = StringInStr ( $PATH , $SPLITER , 0 , - 1 )
 	If $POS = 0 Then
 		$DIR = "."
 		$FILE = $PATH
@@ -5981,7 +6020,8 @@ Func RELATIVEPATH ( $PATH )
 	If StringLeft ( @ScriptDir , 3 ) <> StringLeft ( $PATH , 3 ) Then Return $PATH
 	If StringRight ( $PATH , 1 ) <> "\" Then $PATH &= "\"
 	Local $R = ".\"
-	Local $POS , $DIR = @ScriptDir & "\"
+	Local $DIR = @ScriptDir & "\"
+	$POS
 	; The original loop had no cap and never returned on some inputs, which froze the
 	; install. Same algorithm, bounded.
 	Local $IGUARD = 0
@@ -6013,7 +6053,8 @@ Func FULLPATH ( $PATH )
 	ElseIf StringLeft ( $PATH , 3 ) <> "..\" Then
 		$PATH = $DIR & "\" & $PATH
 	Else
-		Local $I , $N , $POS
+		Local $I , $N
+		$POS
 		$PATH = StringReplace ( $PATH , "..\" , "" )
 		$N = @extended
 		For $I = 1 To $N
@@ -6029,8 +6070,8 @@ EndFunc
 Func CHROMEISUPDATING ( $DIR )
 	Local $UPDATEINI = $DIR & "\~update\Update.ini"
 	If Not FileExists ( $UPDATEINI ) Then Return
-	Local $PID = IniRead ( $UPDATEINI , "general" , "pid" , "" )
-	Local $EXE = IniRead ( $UPDATEINI , "general" , "exe" , "" )
+	$PID = IniRead ( $UPDATEINI , "general" , "pid" , "" )
+	$EXE = IniRead ( $UPDATEINI , "general" , "exe" , "" )
 	If $PID <> $ITHREADPID And ProcessExists ( $PID ) And ProcessExists ( $EXE ) Then
 		Return 1
 	EndIf

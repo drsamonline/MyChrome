@@ -1,7 +1,7 @@
 Func APPISRUNNING ( $APPPATH )
 	Local $I   ; loop counter
-	Local $EXE = StringRegExpReplace ( $APPPATH , ".*\\" , "" )
-	Local $LIST = ProcessList ( $EXE )
+	$EXE = StringRegExpReplace ( $APPPATH , ".*\\" , "" )
+	$LIST = ProcessList ( $EXE )
 	For $I = 1 To $LIST [ 0 ] [ 0 ]
 		If StringInStr ( GETPROCPATH ( $LIST [ $I ] [ 1 ] ) , $APPPATH ) Then
 			Return $LIST [ $I ] [ 1 ]
@@ -146,7 +146,8 @@ Func VERSIONCOMPARE ( $V1 , $V2 )
 	Return $RET
 EndFunc
 Func CHECKPREFS ( )
-	Local $VAR , $CFG
+	Local $CFG
+	$VAR
 	Local $PREFS = FileRead ( $USERDATADIR & "\prefs.js" )
 	If Not StringRegExp ( $PREFS , "(?i)(?m)^\Quser_pref(""browser.shell.checkDefaultBrowser"",\E *\Qfalse);\E" ) Then
 		$CFG &= "pref(""browser.shell.checkDefaultBrowser"", false);" & @CRLF
@@ -218,7 +219,7 @@ Func CHECKFIREFOXPINNEDPROGRAMS ( $BROWSER_PATH )
 					If Not $APPUSERMODELID Then
 						$APPUSERMODELID = APPIDFROMREGISTRY ( )
 						If Not $APPUSERMODELID Then
-							Local $PID = Run ( $CHROMEDIR & "\uninstall\helper.exe /UpdateShortcutAppUserModelIds" )
+							$PID = Run ( $CHROMEDIR & "\uninstall\helper.exe /UpdateShortcutAppUserModelIds" )
 							ProcessWaitClose ( $PID , 5 )
 							$APPUSERMODELID = APPIDFROMREGISTRY ( )
 						EndIf
@@ -259,7 +260,8 @@ Func APPIDFROMREGISTRY ( )
 	Return $APPID
 EndFunc
 Func FIREFOXCHECKDEFAULTBROWSER ( $BROWSERPATH )
-	Local $INTERNETCLIENT , $KEY , $I , $J , $VAR , $REGWRITEERROR = 0
+	Local $INTERNETCLIENT , $KEY , $I , $J , $REGWRITEERROR = 0
+	$VAR
 	If Not $CLIENTKEY Then
 		If @OSArch = "X86" Then
 			Local $AROOT [ 2 ] = [ "HKCU\SOFTWARE" , $HKLM_SOFTWARE_32 ]
@@ -350,7 +352,8 @@ Func CREATECHROMESHORTCUT ( )
 		If StringInStr ( $PLATFORM , "mac" ) Or StringInStr ( $PLATFORM , "linux" ) Or StringInStr ( $PLATFORM , "android" ) Then
 		Else
 			$LANGCHROMENOTEXISTSTIPS = LANG ( "GUI" , "ChromeNotExistsTips" , "No Browser found, please re-set the path or you can download it:\n%s\n\nDownload latest Browser now?" )
-			Local $MSG = MsgBox ( 36 , "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
+			Local "MyBrowser" , StringFormat ( $LANGCHROMENOTEXISTSTIPS , $CHROMEPATH ) , 0 , $HSETTINGS )
+			$MSG = MsgBox ( 36
 			If $MSG <> 6 Then
 				GUICtrlSetState ( $HCHROMEPATH , $GUI_FOCUS )
 				Return SetError ( 1 )
