@@ -233,6 +233,7 @@ How to read the columns:
 | 3.9.90 | 2026-12-01 | Crash-line mapper. |
 | 3.9.91 | 2026-12-01 | Running flag is a global. |
 | 3.9.92 | 2026-12-01 | /doctor precondition report. |
+| 3.9.93 | 2026-12-01 | /doctor builds its rule by hand. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
 | 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.88 | 2026-12-01 | About button, sponsor link. |
@@ -240,6 +241,7 @@ How to read the columns:
 | 3.9.90 | 2026-12-01 | Crash-line mapper. |
 | 3.9.91 | 2026-12-01 | Running flag is a global. |
 | 3.9.92 | 2026-12-01 | /doctor precondition report. |
+| 3.9.93 | 2026-12-01 | /doctor builds its rule by hand. |
 
 
 ### End-to-end launch is tested

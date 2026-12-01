@@ -3708,6 +3708,15 @@ Func _DOC ( $SNAME , $BOK , $SDETAIL = "" )
 	Return StringFormat ( "%-28s %s  %s" , $SNAME , $SVERDICT , $SDETAIL )
 EndFunc
 
+Func _DOCRULE ( )
+	Local $SR = ""
+	Local $I
+	For $I = 1 To 60
+		$SR &= "-"
+	Next
+	Return $SR
+EndFunc
+
 Func _DOCTOR ( )
 	; Every local precondition of an install, checked in seconds. No download.
 	; A report the user can send instead of waiting for a 200 MB failure.
@@ -3719,7 +3728,7 @@ Func _DOCTOR ( )
 	Local $SARCH = "x86"
 	If @AutoItX64 Then $SARCH = "x64"
 	$SLINES &= "version " & $APPVERSION & "  ·  " & @OSVersion & " " & @OSBuild & "  ·  " & $SARCH & @CRLF
-	$SLINES &= StringRepeat ( "-" , 60 ) & @CRLF
+	$SLINES &= _DOCRULE ( ) & @CRLF
 
 	; 1. the folder the app lives in
 	Local $SCANWRITE = @ScriptDir & "\~doctor.tmp"
@@ -3805,7 +3814,7 @@ Func _DOCTOR ( )
 		$IFAIL += 1
 	EndIf
 
-	$SLINES &= StringRepeat ( "-" , 60 ) & @CRLF
+	$SLINES &= _DOCRULE ( ) & @CRLF
 	If $IFAIL = 0 Then
 		$SLINES &= "every local check passed" & @CRLF
 	Else
