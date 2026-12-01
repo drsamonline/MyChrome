@@ -11,7 +11,7 @@ Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; "Variable used without being declared" at runtime, three releases running.
 Global $IEXTRACT = 0 , $ALOGH = - 1 , $SENTRIES = "" , $SENTRY = "" , $SATTRIB = "" , $SDET = ""
 Global $ZD = "" , $ZCO = "" , $COMPANY = "" , $DESCRIPTION = "" , $CFTDIR = ""
-Global $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1 , $SACTUALHASH = ""
+Global $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1
 
 Global $LANGUAGE = "en-US"
 Global $LANGFILE = LANGCHECK ( )
@@ -5038,14 +5038,14 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	ElseIf RunWait ( $TEMPDIR & "\7z.exe t """ & $CHROMEINSTALLER & """ -y" , $TEMPDIR , @SW_HIDE ) <> 0 Then
 		$IPACKETOK = 0
 	EndIf
-	; A9: the vendor publishes a SHA256 in its update manifest. Compare when one is known;
-	; a mismatch is logged, not enforced, because a bad parse must never block an update.
-	Local $SEXPECTHASH = IniRead ( $INIFILE , "Cache" , "PackageHash" , "" )
-	If $SEXPECTHASH <> "" And FileExists ( $CHROMEINSTALLER ) Then
-		$SACTUALHASH = _SHA256FILE ( $CHROMEINSTALLER )
-		If $SACTUALHASH <> "" Then
-			If $SACTUALHASH <> $SEXPECTHASH Then
-				_LOG ( "hash mismatch: vendor " & $SEXPECTHASH & ", downloaded " & $SACTUALHASH )
+	; A9: compare against the vendor hash when one is known. One local, declared
+	; immediately before it is used: a variable used before its Local line is exactly
+	; what raised "Variable used without being declared" here.
+	If FileExists ( $CHROMEINSTALLER ) And IniRead ( $INIFILE , "Cache" , "PackageHash" , "" ) <> "" Then
+		Local $SHASH = _SHA256FILE ( $CHROMEINSTALLER )
+		If $SHASH <> "" Then
+			If $SHASH <> IniRead ( $INIFILE , "Cache" , "PackageHash" , "" ) Then
+				_LOG ( "hash mismatch: vendor " & IniRead ( $INIFILE , "Cache" , "PackageHash" , "" ) & ", downloaded " & $SHASH )
 			Else
 				_LOG ( "hash verified against the vendor manifest" )
 			EndIf
