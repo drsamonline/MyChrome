@@ -240,6 +240,7 @@ How to read the columns:
 | 3.9.97 | 2026-12-01 | Five crash classes audited and fixed. |
 | 3.9.98 | 2026-12-01 | All 40 undeclared loop counters fixed. |
 | 3.9.99 | 2026-12-01 | Portable folders; shared install variables declared. |
+| 3.9.100 | 2026-12-01 | Diagnostic checkpoints name the failing statement. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
 | 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.88 | 2026-12-01 | About button, sponsor link. |
@@ -254,6 +255,7 @@ How to read the columns:
 | 3.9.97 | 2026-12-01 | Five crash classes audited and fixed. |
 | 3.9.98 | 2026-12-01 | All 40 undeclared loop counters fixed. |
 | 3.9.99 | 2026-12-01 | Portable folders; shared install variables declared. |
+| 3.9.100 | 2026-12-01 | Diagnostic checkpoints name the failing statement. |
 
 
 ### End-to-end launch is tested
