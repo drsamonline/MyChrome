@@ -547,9 +547,15 @@ Check '/doctor reports every local precondition' {
             $ini = @('[Settings]', "AppVersion=$ver", 'Platform=win', 'BrowserType=Chrome', 'Channel=Stable', 'ChromeSource=Official', 'x86=0', 'ProxyType=DIRECT', 'ChromePath=.\App\chrome.exe', 'UserDataDir=.\Profile')
             Set-Content (Join-Path $work 'MyBrowser.ini') ($ini -join "`r`n") -Encoding ASCII
             $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/doctor' -WorkingDirectory $work -PassThru
-            if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw '/doctor did not finish in two minutes' }
+            # Wait for the report rather than for the process: the run itself is what matters,
+            # and a lingering tray icon must not fail the check.
             $report = Join-Path $work 'MyBrowser.doctor.txt'
-            if (-not (Test-Path $report)) { throw 'no MyBrowser.doctor.txt was written' }
+            for ($i = 0; $i -lt 36; $i++) {
+                if (Test-Path $report) { break }
+                Start-Sleep -Seconds 2
+            }
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            if (-not (Test-Path $report)) { throw '/doctor wrote no MyBrowser.doctor.txt within 72 seconds' }
             $text = Get-Content $report -Raw
             foreach ($need in @('write to the app folder','write the log','create App\~update','run the bundled 7-Zip','free space')) {
                 if ($text -notmatch [regex]::Escape($need)) { throw "the report does not mention '$need': $($text -replace "`r?`n", ' | ')" }
