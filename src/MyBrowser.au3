@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.95"
+Global Const $APPVERSION = "3.9.96"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -1425,12 +1425,12 @@ Func UPDATEAPP ( $EXE = @ScriptFullPath , $URL = "" , $MIRROR = "" , $SHA256 = "
 		Sleep ( 250 )
 		If $CANCELAPPUPDATE Then
 			$UPDATED = - 1
-			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , "MyBrowser " & LANG ( "AppUpdate" , "UpdateCanceled" , "Update canceled" ) )
+			_SETSTATUS ( "MyBrowser " & LANG ( "AppUpdate" , "UpdateCanceled" , "Update canceled" ) )
 			ExitLoop
 		EndIf
 		$IBYTESSIZE = InetGetInfo ( $HDOWNLOAD , $INET_DOWNLOADREAD ) / 1024
 		If IsHWnd ( $HSETTINGS ) Then
-			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , StringFormat ( "%s %s ...  %.1fKB" , $LANGDOWNLOADING , "MyBrowser" , $IBYTESSIZE ) )
+			_SETSTATUS ( StringFormat ( "%s %s ...  %.1fKB" , $LANGDOWNLOADING , "MyBrowser" , $IBYTESSIZE ) )
 		EndIf
 		If $TRAYTIPPROGRESS Or TRAYTIPEXISTS ( StringFormat ( "%s %s" , $LANGDOWNLOADING , "MyBrowser" ) ) Then
 			TrayTip ( "MyBrowser" , StringFormat ( "%s %s ...  %.1fKB" , $LANGDOWNLOADING , "MyBrowser" , $IBYTESSIZE ) , 10 , 1 )
@@ -2406,7 +2406,7 @@ Func GUI_COPYCHROMEFROMSYSTEM ( )
 	$CHROMEISRUNNING = CHROMEISRUNNING ( $CHROMEPATH , StringFormat ( $LANGCLOSECHROMETIPS , 0 ) )
 	If $CHROMEISRUNNING Then Return
 	$LANGCOPYCHROMEFROMSYS = LANG ( "GUI" , "CopyChromeFromSys" , "Copying browser program files ..." )
-	_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGCOPYCHROMEFROMSYS )
+	_SETSTATUS ( $LANGCOPYCHROMEFROMSYS )
 	SplashTextOn ( "MyBrowser" , $LANGCOPYCHROMEFROMSYS , 300 , 100 )
 	FileCopy ( $DEFAULTCHROMEDIR & "\*.*" , $CHROMEDIR & "\" , 1 + 8 )
 	DirCopy ( $DEFAULTCHROMEDIR & "\" & $DEFAULTCHROMEVER , $CHROMEDIR , 1 )
@@ -2422,7 +2422,7 @@ Func GUI_COPYCHROMEFROMSYSTEM ( )
 	EndIf
 	$CHROMEFILEVERSION = FileGetVersion ( $CHROMEDLL , "FileVersion" )
 	GUICtrlSetData ( $HCURRENTVER , $CHROMEFILEVERSION )
-	_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyChromeSuccessful" , "Browser copied successfully!" ) )
+	_SETSTATUS ( LANG ( "GUI" , "CopyChromeSuccessful" , "Browser copied successfully!" ) )
 EndFunc
 Func GUI_SETTINGSOK ( )
 	GUI_SETTINGSAPPLY ( )
@@ -2707,7 +2707,7 @@ Case Else
 						If $MSG <> 1 Then ExitLoop
 					Else
 						$LANGCOPYINGUSERDATA = LANG ( "GUI" , "CopyingUserData" , "Copying browser user data ..." )
-						_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGCOPYINGUSERDATA )
+						_SETSTATUS ( $LANGCOPYINGUSERDATA )
 						SplashTextOn ( "MyBrowser" , $LANGCOPYINGUSERDATA , 300 , 100 )
 						; Import only what is missing. Overwriting wholesale would replace the
 						; portable profile - logins, cookies, extensions - with the system one.
@@ -2715,9 +2715,9 @@ Case Else
 						_LOG ( "profile import from " & $DEFAULTUSERDATADIR & " (no overwrite): " & $VAR )
 						SplashOff ( )
 						If $VAR Then
-							_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyDataSuccess" , "Extraction of configuration file successful!" ) )
+							_SETSTATUS ( LANG ( "GUI" , "CopyDataSuccess" , "Extraction of configuration file successful!" ) )
 						Else
-							_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "CopyDataFail" , "Failed to extract configuration file!" ) )
+							_SETSTATUS ( LANG ( "GUI" , "CopyDataFail" , "Failed to extract configuration file!" ) )
 						EndIf
 						ExitLoop
 					EndIf
@@ -3070,7 +3070,7 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 		$RESPONSETIMER = _GETVAR ( "ResponseTimer" )
 		$ADLINFO = StringSplit ( _GETVAR ( "DLInfo" ) , "|" , 2 )
 		If UBound ( $ADLINFO ) >= 6 Then
-			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $ADLINFO [ 5 ] )
+			_SETSTATUS ( $ADLINFO [ 5 ] )
 			If $ADLINFO [ 2 ] Then ExitLoop
 		EndIf
 		If Not ProcessExists ( $ITHREADPID ) Or _DATEDIFF ( "s" , $RESPONSETIMER , _NOWCALC ( ) ) > 30 Then
@@ -3087,7 +3087,7 @@ Func GUI_SHOWLATESTCHROMEVER ( )
 		If $ADLINFO [ 4 ] Then
 			$ERROR = $ADLINFO [ 5 ]
 		EndIf
-		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & " " & $ERROR )
+		_SETSTATUS ( LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & " " & $ERROR )
 	EndIf
 	If StringInStr ( $BROWSERTYPE , "Firefox" ) Then
 		GUICtrlSetData ( $HLATESTCHROMEVER , StringFormat ( LANG ( "GUI" , "FirefoxDownloadUrl" , "Firefox download address" ) ) )
@@ -3107,7 +3107,7 @@ Func OPENWEBSITE ( )
 
 	GUICtrlCreateLabel ( "MyBrowser" , 20 , 18 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 16 , 600 , 0 , "Segoe UI" )
-	GUICtrlCreateLabel ( "Portable browser launcher  -  version " & $APPVERSION , 20 , 46 , - 1 , - 1 )
+	GUICtrlCreateLabel ( "Portable browser launcher  -  version " & $APPVERSION , 20 , 48 , 420 , 20 )
 
 	GUICtrlCreateLabel ( "Author" , 20 , 84 , - 1 , - 1 )
 	GUICtrlSetFont ( - 1 , 9 , 600 , 0 , "Segoe UI" )
@@ -3433,7 +3433,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 				$ADLINFO = StringSplit ( _GETVAR ( "DLInfo" ) , "|" , 2 )
 				If UBound ( $ADLINFO ) >= 6 Then
 					If IsHWnd ( $HSETTINGS ) Then
-						_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $ADLINFO [ 5 ] )
+						_SETSTATUS ( $ADLINFO [ 5 ] )
 					EndIf
 					If $ADLINFO [ 2 ] Then ExitLoop
 				EndIf
@@ -3456,7 +3456,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 				EndIf
 				_LOG ( "update info failed: browser=" & $BROWSERTYPE & " channel=" & $CHANNEL & " platform=" & $PLATFORM & " x86=" & $X86 & " proxy=" & $PROXYTYPE & " detail=" & $ERROR )
 				If IsHWnd ( $HSETTINGS ) Then
-					_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & " " & $ERROR )
+					_SETSTATUS ( LANG ( "GUI" , "GetUpdateInfoFailed" , "Get Browser update info failed" ) & " " & $ERROR )
 				EndIf
 			EndIf
 			If Not $LATESTCHROMEVER Then
@@ -3591,7 +3591,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		DirCreate ( $TEMPDIR )
 	EndIf
 	If IsHWnd ( $HSETTINGS ) Then
-		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGDOWNLOADINGCHROME & " ..." )
+		_SETSTATUS ( $LANGDOWNLOADINGCHROME & " ..." )
 	ElseIf Not @TrayIconVisible Then
 		TraySetState ( 1 )
 		TraySetClick ( 8 )
@@ -3616,7 +3616,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		If $RESUMEDOWNLOAD Then
 			_SETVAR ( "ResumeDownload" , 1 )
 			If IsHWnd ( $HSETTINGS ) Then
-				_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , LANG ( "Update" , "RestoringDownload" , "Restoring download" ) & " ..." )
+				_SETSTATUS ( LANG ( "Update" , "RestoringDownload" , "Restoring download" ) & " ..." )
 			EndIf
 		Else
 			If $PROXYTYPE = "SYSTEM" Then
@@ -3635,7 +3635,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		While 1
 			$ADLINFO = StringSplit ( _GETVAR ( "DLInfo" ) , "|" , 2 )
 			If IsHWnd ( $HSETTINGS ) Then
-				_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $ADLINFO [ 5 ] )
+				_SETSTATUS ( $ADLINFO [ 5 ] )
 			ElseIf $TRAYTIPPROGRESS Or TRAYTIPEXISTS ( $LANGDOWNLOADINGCHROME ) Then
 				$TIPS = StringRegExpReplace ( $ADLINFO [ 5 ] , "\.\.\. *" , "..." & @CRLF )
 				TrayTip ( "MyBrowser" , $TIPS , 10 , 1 )
@@ -3677,7 +3677,7 @@ Func UPDATECHROME ( $CHROMEPATH , $CHANNEL , $STRURL = "" )
 		EndIf
 		Local $LANGDOWNLOADFAILED = LANG ( "Update" , "DownloadFailed" , "Download Browser failed" )
 		If IsHWnd ( $HSETTINGS ) Then
-			_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGDOWNLOADFAILED & " " & $ERROR )
+			_SETSTATUS ( $LANGDOWNLOADFAILED & " " & $ERROR )
 		EndIf
 		$MSG = _SHOWERROR ( $LANGDOWNLOADFAILED & "！" & @CRLF & $ERROR , 16 + 5 )
 		If $MSG <> 4 Then ExitLoop
@@ -5137,6 +5137,16 @@ Func CREATETHREAD ( $URL , $HHTTPOPEN , $RANGE = "" )
 	Dim $AHANDLE [ 2 ] = [ $HHTTPREQUEST , $HHTTPREQUEST ]
 	Return SetError ( 0 , 0 , $AHANDLE )
 EndFunc
+Func _SETSTATUS ( $STEXT )
+	; _GUICTRLSTATUSBAR_SETTEXT raised "Variable used without being declared" on a real
+	; machine, inside the Settings window only - which is why a headless test never saw it.
+	; A status bar must never be able to stop an install, so this uses a plain message.
+	If Not IsHWnd ( $HSETTINGS ) Then Return 0
+	If Not IsHWnd ( $HSTAUSBAR ) Then Return 0
+	Local $IR = _SENDMESSAGE ( $HSTAUSBAR , 12 , 0 , $STEXT )
+	Return $IR
+EndFunc
+
 Func _INSTALLFAIL ( $SMSG )
 	; A message box in CLI mode blocks for ever: nobody is there to click OK. That is what
 	; hung the headless install. Log always, show a box only when there is a window.
@@ -5156,7 +5166,7 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	If $CHROMEINSTALLER = "" Then $CHROMEINSTALLER = $TEMPDIR & "\installer.exe"
 	$LANGEXTRACTINGCHROME = LANG ( "Update" , "ExtractingChrome" , "Extracting files" )
 	If IsHWnd ( $HSETTINGS ) Then
-		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGEXTRACTINGCHROME & " ..." )
+		_SETSTATUS ( $LANGEXTRACTINGCHROME & " ..." )
 	Else
 		TraySetState ( 1 )
 		TraySetClick ( 0 )
@@ -5659,7 +5669,7 @@ Func APPLYUPDATE ( )
 	EndIf
 	$LANGAPPLYUPDATE = LANG ( "Update" , "ApplyUpdate" , "Applying Browser update" )
 	If IsHWnd ( $HSETTINGS ) Then
-		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGAPPLYUPDATE & " ..." )
+		_SETSTATUS ( $LANGAPPLYUPDATE & " ..." )
 	ElseIf @TrayIconVisible Then
 		TrayTip ( "MyBrowser" , $LANGAPPLYUPDATE & " ..." , 5 , 1 )
 	EndIf
@@ -5906,7 +5916,7 @@ Func ENDUPDATE ( )
 			GUICtrlSetState ( $SETGC , $GUI_ENABLE )
 		EndIf
 		$LANGSETTINGSTIPS = StringFormat ( LANG ( "GUI" , "SettingsTips" , "Double click ""%s.vbs"" will show this window again" ) , $APPNAME )
-		_GUICTRLSTATUSBAR_SETTEXT ( $HSTAUSBAR , $LANGSETTINGSTIPS )
+		_SETSTATUS ( $LANGSETTINGSTIPS )
 	EndIf
 	$ISUPDATING = 0
 EndFunc

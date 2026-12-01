@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.95_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.95.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.95_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.96_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.96.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.96_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.95_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.96_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,14 +119,15 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.92
+## What's new in 3.9.96
 
-- **`MyBrowser.exe /doctor`** checks every local precondition of an install in seconds — no
-  download. It verifies the app folder is writable, the log can be written, `App\~update` can
-  be created, the bundled 7-Zip actually runs, the settings an install needs are present, and
-  there is disk space. It writes `MyBrowser.doctor.txt`.
+- **The crash at "Extracting files" is fixed.** It came from the library status-bar helper,
+  which raised *"Variable used without being declared"* — but only inside the Settings window.
+  A headless test always took the other branch, which is why six releases of instrumentation
+  never reproduced it. The status bar now uses a plain message and can never stop an install.
 
-  A failed install is usually one of those six, and the report names which.
+- **The About title is no longer clipped.** The font was applied after the label had sized
+  itself; the label now has an explicit width.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -217,7 +218,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.95_source.7z`.
+`MyBrowser_v3.9.96_source.7z`.
 
 ## Lineage
 

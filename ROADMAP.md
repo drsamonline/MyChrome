@@ -236,6 +236,7 @@ How to read the columns:
 | 3.9.93 | 2026-12-01 | /doctor builds its rule by hand. |
 | 3.9.94 | 2026-12-01 | Doctor check waits for the report. |
 | 3.9.95 | 2026-12-01 | Doctor runs after settings load. |
+| 3.9.96 | 2026-12-01 | Status-bar crash fixed. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
 | 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.88 | 2026-12-01 | About button, sponsor link. |
@@ -246,6 +247,7 @@ How to read the columns:
 | 3.9.93 | 2026-12-01 | /doctor builds its rule by hand. |
 | 3.9.94 | 2026-12-01 | Doctor check waits for the report. |
 | 3.9.95 | 2026-12-01 | Doctor runs after settings load. |
+| 3.9.96 | 2026-12-01 | Status-bar crash fixed. |
 
 
 ### End-to-end launch is tested
