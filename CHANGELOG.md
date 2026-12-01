@@ -68,6 +68,10 @@ Every release, newest first. Full notes and downloads on the
 | [3.9.1](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.1) | Firefox, Chromium and Brave download sources repaired. |
 | [3.9.0](https://github.com/drsamonline/MyChrome/releases/tag/v3.9.0) | Rebuilt from recovered source; Chrome via Chrome for Testing. |
 
+## 3.9.90
+
+- `build/map-line.py` turns a compiled crash line into a source file and line; documented in CONTRIBUTING and checked by the smoke suite.
+
 ## 3.9.89
 
 - The hash-check block uses one local declared immediately before use; it was the crash site.
@@ -83,6 +87,10 @@ Every release, newest first. Full notes and downloads on the
 ## 3.9.86
 
 - English only: Chinese defaults replaced, `zh-TW.ini` deleted, translator email removed, About window rewritten.
+
+## 3.9.90
+
+- `build/map-line.py` turns a compiled crash line into a source file and line; documented in CONTRIBUTING and checked by the smoke suite.
 
 ## 3.9.89
 

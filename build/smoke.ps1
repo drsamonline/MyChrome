@@ -535,6 +535,18 @@ if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
         }
     }
 
+Check 'The crash-line mapper resolves a compiled line' {
+        # An AutoIt crash dialog reports a line in the compiled script, where includes are
+        # expanded. This tool turns it into a file and line a human can open.
+        $py = (Get-Command python -ErrorAction SilentlyContinue) ?? (Get-Command python3 -ErrorAction SilentlyContinue)
+        if (-not $py) { throw 'python is not available on this runner' }
+        $out = & $py.Source (Join-Path $root 'build/map-line.py') '100' 2>&1
+        if ($LASTEXITCODE -ne 0) { throw "map-line.py failed: $out" }
+        $hit = ($out | Where-Object { $_ -match '^>>' })
+        if (-not $hit) { throw 'map-line.py did not mark the requested line' }
+        ($hit -join ' ').Trim()
+    }
+
 Check 'Every staging move is checked and logged' {
         # The audit's finding: seven DirMove calls into ~updated discarded their result, so
         # a failed move meant nothing was installed and nothing was said.

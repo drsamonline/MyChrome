@@ -161,3 +161,20 @@ progress and ETA, and whether cancelling leaves a `~update` folder behind.
 
 It writes `desktop-check.txt` next to the executable and restores your original settings
 afterwards. Attach that file to an issue; it is the evidence the UI items need.
+
+## Reading an AutoIt crash dialog
+
+An AutoIt runtime error shows a line number from the **compiled** script, where `#include`
+directives have been expanded in place. That number is not a line in `src/MyBrowser.au3`.
+
+```powershell
+python build/map-line.py 6598
+```
+
+```
+     6595  src/MyBrowser.au3:  5030  FileInstall ( "7z.dll" , $TEMPDIR & "\7z.dll" , 1 )
+>>   6598  src/MyBrowser.au3:  5033  Local $IPACKETOK = 1
+```
+
+The `>>` line is the one the dialog is talking about. Every crash report is one command
+away from a source line.
