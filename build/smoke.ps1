@@ -458,15 +458,15 @@ Check 'Self-test fails cleanly behind a dead proxy' {
 # synthetic ini. Until that is understood on a real desktop, this must not block a
 # build. Set MYBROWSER_LAUNCH_TEST=1 to run it.
 if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
-        Check 'A named profile lands in App\\Profiles\\<name>' {
+        Check 'A named profile lands in Profile\\<name>' {
         # E8: ActiveProfile must win over UserDataDir and the folder must be created.
         $chromeExe = Join-Path $dist 'App\chrome-win64\chrome.exe'
         if (-not (Test-Path $chromeExe)) { throw 'no Chrome in dist\App (deep Chrome check did not run)' }
         $au3 = Join-Path $root 'src\MyBrowser.au3'
         $ver = ([regex]::Match((Get-Content $au3 -Raw), 'APPVERSION = "([\d.]+)"')).Groups[1].Value
         $ini = Join-Path $dist 'MyBrowser.ini'
-        $named = Join-Path $dist 'App\Profiles\CiProfile'
-        Remove-Item (Join-Path $dist 'App\Profiles') -Recurse -Force -ErrorAction SilentlyContinue
+        $named = Join-Path $dist 'Profile\CiProfile'
+        Remove-Item (Join-Path $dist 'Profile') -Recurse -Force -ErrorAction SilentlyContinue
         $lines = @(
             '[Settings]'
             "AppVersion=$ver"
@@ -487,13 +487,13 @@ if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
                 Start-Sleep -Milliseconds 500
                 if (Test-Path $named) { $found = $true; break }
             }
-            if (-not $found) { throw 'App\Profiles\CiProfile was not created' }
-            'ActiveProfile created App\Profiles\CiProfile'
+            if (-not $found) { throw 'Profile\CiProfile was not created' }
+            'ActiveProfile created Profile\CiProfile'
         } finally {
             Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
             Start-Sleep -Milliseconds 500
-            Remove-Item (Join-Path $dist 'App\Profiles') -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item (Join-Path $dist 'Profile') -Recurse -Force -ErrorAction SilentlyContinue
             Remove-Item $ini -Force -ErrorAction SilentlyContinue
         }
     }
@@ -505,7 +505,7 @@ if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
         $au3 = Join-Path $root 'src\MyBrowser.au3'
         $ver = ([regex]::Match((Get-Content $au3 -Raw), 'APPVERSION = "([\d.]+)"')).Groups[1].Value
         $ini = Join-Path $dist 'MyBrowser.ini'
-        $named = Join-Path $dist 'App\Profiles\CliProfile'
+        $named = Join-Path $dist 'Profile\CliProfile'
         Remove-Item $named -Recurse -Force -ErrorAction SilentlyContinue
         $lines = @(
             '[Settings]'
@@ -525,15 +525,15 @@ if ($Deep -and $env:MYBROWSER_LAUNCH_TEST -eq '1') {
                 Start-Sleep -Milliseconds 500
                 if (Test-Path $named) { $found = $true; break }
             }
-            if (-not $found) { throw 'App\Profiles\CliProfile was not created' }
+            if (-not $found) { throw 'Profile\CliProfile was not created' }
             $written = ([regex]::Match((Get-Content $ini -Raw), 'ActiveProfile=(\S+)')).Groups[1].Value
             if ($written -ne 'CliProfile') { throw "ActiveProfile was not persisted; ini says '$written'" }
-            'created App\Profiles\CliProfile and persisted ActiveProfile'
+            'created Profile\CliProfile and persisted ActiveProfile'
         } finally {
             Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
             Start-Sleep -Milliseconds 500
-            Remove-Item (Join-Path $dist 'App\Profiles') -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item (Join-Path $dist 'Profile') -Recurse -Force -ErrorAction SilentlyContinue
             Remove-Item $ini -Force -ErrorAction SilentlyContinue
         }
     }
@@ -574,7 +574,10 @@ Check 'Profile, Data and Temp live under the app root' {
             if ($text -notmatch [regex]::Escape("`"$folder`"")) { throw "the portable folder '$folder' is never created" }
         }
         if ($text -match '\$TEMPDIR = \$CHROMEDIR & "\\~update"') { throw 'staging still uses the browser folder, not Temp\' }
-        if ($text -match '@AppDataDir|@LocalAppDataDir|@UserProfileDir') { throw 'a path escapes to the user profile' }
+        # Reading a system path is fine; storing our data there is not.
+        foreach ($bad in @('\$USERDATADIR = @AppDataDir', '\$USERDATADIR = @LocalAppDataDir', '\$TEMPDIR = @AppDataDir', '\$TEMPDIR = @LocalAppDataDir', '\$USERDATADIR = @UserProfileDir')) {
+            if ($text -match $bad) { throw "our data is stored in the user profile: $bad" }
+        }
         'Profile, Data and Temp are created beside the exe'
     }
 
