@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.94"
+Global Const $APPVERSION = "3.9.95"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -35,9 +35,6 @@ $__HWND_VARS = GUICreate ( "main thread" )
 GUICtrlCreateEdit ( "" , 0 , 0 , 350 )
 If _HASPARAM ( "/selftest" ) Then
 	Exit _SELFTEST ( )
-EndIf
-If _HASPARAM ( "/doctor" ) Then
-	Exit _DOCTOR ( )
 EndIf
 ; B10: two instances would fight over the ini and the update lock.
 Local $IOTHERINSTANCE = APPISRUNNING ( @ScriptFullPath )
@@ -345,6 +342,10 @@ $CHROMEPLUSPLUSAUTO = IniRead ( $INIFILE , "Settings" , "ChromePlusPlusAuto" , "
 $LASTCHROMEPATH = IniRead ( $INIFILE , "Settings" , "LastChromePath" , "" )
 $LASTUSERDATADIR = IniRead ( $INIFILE , "Settings" , "LastUserDataDir" , "" )
 ; F1: /update runs the update without a desktop and exits.
+If _HASPARAM ( "/doctor" ) Then
+	; After the settings are read: the checks use them.
+	Exit _DOCTOR ( )
+EndIf
 If _HASPARAM ( "/update" ) Then $CLIMODE = 1
 _LOG ( "start v" & $APPVERSION & " browser=" & IniRead ( $INIFILE , "Settings" , "BrowserType" , "" ) & " channel=" & IniRead ( $INIFILE , "Settings" , "Channel" , "" ) & " os=" & @OSVersion & " tls=" & RegRead ( "HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.2\Client" , "Enabled" ) )
 
