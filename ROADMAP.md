@@ -225,6 +225,7 @@ How to read the columns:
 | 3.9.82 | 2026-11-30 | First release with the full audit. |
 | 3.9.83 | 2026-11-30 | ErrorStdOut removed; audit fixes kept. |
 | 3.9.84 | 2026-11-30 | Build concurrency; audit fixes shipped. |
+| 3.9.85 | 2026-12-01 | Install variables at file scope. |
 
 
 ### End-to-end launch is tested

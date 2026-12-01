@@ -2,11 +2,17 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.84"
+Global Const $APPVERSION = "3.9.85"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
 ; does not look corrupt, but it no longer selects anything.
+; Declared once at file scope. A Local inside a branch or loop is what raised
+; "Variable used without being declared" at runtime, three releases running.
+Global $IEXTRACT = 0 , $ALOGH = - 1 , $SENTRIES = "" , $SENTRY = "" , $SATTRIB = "" , $SDET = ""
+Global $ZD = "" , $ZCO = "" , $COMPANY = "" , $DESCRIPTION = "" , $CFTDIR = ""
+Global $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1 , $SACTUALHASH = ""
+
 Global $LANGUAGE = "en-US"
 Global $LANGFILE = LANGCHECK ( )
 Global $PROXYTYPE , $PROXYSEVER , $PROXYPORT
@@ -5051,9 +5057,6 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 	Local $TEMPDIR = $CHROMEDIR & "\~update"
 	; Declared once, here: a Local inside a loop body is what raised
 	; "Variable used without being declared" at runtime.
-	Local $IEXTRACT = 0 , $ALOGH = - 1 , $SENTRIES = "" , $SENTRY = "" , $SATTRIB = "" , $SDET = ""
-	Local $ZD = "" , $ZCO = "" , $COMPANY = "" , $DESCRIPTION = "" , $CFTDIR = ""
-	Local $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1 , $SACTUALHASH = ""
 	If Not FileExists ( $TEMPDIR ) Then DirCreate ( $TEMPDIR )
 	If $CHROMEINSTALLER = "" Then $CHROMEINSTALLER = $TEMPDIR & "\installer.exe"
 	$LANGEXTRACTINGCHROME = LANG ( "Update" , "ExtractingChrome" , "正在提取程序文件" )
