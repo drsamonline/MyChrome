@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.90"
+Global Const $APPVERSION = "3.9.91"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -13,6 +13,7 @@ Global $IEXTRACT = 0 , $ALOGH = - 1 , $SENTRIES = "" , $SENTRY = "" , $SATTRIB =
 Global $ZD = "" , $ZCO = "" , $COMPANY = "" , $DESCRIPTION = "" , $CFTDIR = ""
 Global $SUNPACKED = "" , $FILE = "" , $SEARCH = - 1
 
+Global $CHROMEISRUNNING = 0
 Global $LANGUAGE = "en-US"
 Global $LANGFILE = LANGCHECK ( )
 Global $PROXYTYPE , $PROXYSEVER , $PROXYPORT
@@ -433,7 +434,7 @@ If StringInStr ( IniRead ( $INIFILE , "Settings" , "BrowserType" , "" ) , "Firef
 	EndIf
 	FileDelete ( $CHROMEDIR & "\defaults\pref\mybrowser.js" )
 	FileDelete ( $CHROMEDIR & "\mybrowser.cfg" )
-	Local $CHROMEISRUNNING = PROFILEINUSE ( $USERDATADIR )
+	$CHROMEISRUNNING = PROFILEINUSE ( $USERDATADIR )
 	If Not $CHROMEISRUNNING Then
 		Local $CONFIG = CHECKPREFS ( )
 		If $CONFIG Then
@@ -580,7 +581,7 @@ Else
 	If $CACHESIZE <> 0 Then
 		$PORTABLEPARAM &= " --disk-cache-size=" & $CACHESIZE
 	EndIf
-	Local $CHROMEISRUNNING = APPISRUNNING ( $CHROMEPATH )
+	$CHROMEISRUNNING = APPISRUNNING ( $CHROMEPATH )
 	If Not $CHROMEISRUNNING And FileExists ( $CHROMEDIR & "\~updated" ) Then
 		APPLYUPDATE ( )
 	EndIf
