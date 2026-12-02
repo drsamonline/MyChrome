@@ -733,7 +733,7 @@ if ($Deep -and $env:MYBROWSER_INSTALL_PROBE -eq '1') {
             # that blocked the probe itself. /ErrorStdOut still makes a runtime error exit.
             $errFile = Join-Path $work 'stderr.txt'
             $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/update' -WorkingDirectory $work -PassThru
-            $partial = Join-Path $work 'App\~update\installer.exe'
+            $partial = Join-Path $work 'Temp\~update\installer.exe'
             $best = 0
             for ($i = 0; $i -lt 30; $i++) {
                 Start-Sleep -Seconds 5
