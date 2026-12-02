@@ -567,6 +567,29 @@ Check '/doctor reports every local precondition' {
         } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
     }
 
+Check 'An old App\\Profiles is migrated to Profile' {
+        # Upgrading must not strand an existing profile in the old folder.
+        $work = Join-Path $env:TEMP ('migrate-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Force -Path (Join-Path $work 'App\Profiles\OldProfile') | Out-Null
+        Set-Content (Join-Path $work 'App\Profiles\OldProfile\marker.txt') 'kept' -Encoding ASCII
+        try {
+            Copy-Item (Join-Path $dist 'MyBrowser.exe') $work -Force
+            $au3 = Join-Path $root 'src\MyBrowser.au3'
+            $ver = ([regex]::Match((Get-Content $au3 -Raw), 'APPVERSION = "([\d.]+)"')).Groups[1].Value
+            $old = Join-Path $work 'App\Profiles\OldProfile'
+            $ini = @('[Settings]', "AppVersion=$ver", 'Platform=win', 'BrowserType=Chrome', 'Channel=Stable',
+                     'ChromeSource=Official', 'x86=0', 'ProxyType=DIRECT', 'ChromePath=.\App\chrome.exe',
+                     "UserDataDir=$old")
+            Set-Content (Join-Path $work 'MyBrowser.ini') ($ini -join "`r`n") -Encoding ASCII
+            $p = Start-Process (Join-Path $work 'MyBrowser.exe') -ArgumentList '/doctor' -WorkingDirectory $work -PassThru
+            if (-not $p.HasExited) { $null = $p.WaitForExit(90000) }
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            $moved = Join-Path $work 'Profile\OldProfile\marker.txt'
+            if (-not (Test-Path $moved)) { throw 'App\Profiles\OldProfile was not moved to Profile\OldProfile' }
+            'an existing profile moves to Profile\'
+        } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
 Check 'Profile, Data and Temp live under the app root' {
         $au3 = Join-Path $root 'src\MyBrowser.au3'
         $text = Get-Content $au3 -Raw

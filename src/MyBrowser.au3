@@ -28,6 +28,7 @@ Global $OBJITEM = 0 , $PACADDRESS = "" , $PAGE = "" , $PID = 0 , $PORT = ""
 Global $POS = 0 , $PROG = "" , $RESPONSETIMER = "" , $SETATEXT = "" , $SETDLL = ""
 Global $SPROXY = "" , $TEMPDIR = "" , $TIPS = "" , $VAR = "" , $VIVALDIFILEVERSION = ""
 
+Global $SOLDROOT = "" , $SMOVED = - 1 , $SPROFNAME = ""
 Global $PORTABLELIST [ 3 ] = [ "Profile" , "Data" , "Temp" ]
 Global $PORTABLEI = 0 , $PORTABLENAME = ""
 ; Read in a branch before any assignment would have created them, which raises
@@ -302,6 +303,30 @@ Next
 
 $CHROMEPATH = IniRead ( $INIFILE , "Settings" , "ChromePath" , "" )
 $USERDATADIR = IniRead ( $INIFILE , "Settings" , "UserDataDir" , "" )
+; An install from before the portable layout keeps its profile in App\Profiles. Point the
+; setting at Profile\ and move each profile folder across once, so nothing is lost.
+$SOLDROOT = @ScriptDir & "\App\Profiles"
+If StringInStr ( $USERDATADIR , "\App\Profiles\" ) Then
+	$USERDATADIR = StringReplace ( $USERDATADIR , $SOLDROOT , @ScriptDir & "\Profile" )
+	IniWrite ( $INIFILE , "Settings" , "UserDataDir" , $USERDATADIR )
+EndIf
+If FileExists ( $SOLDROOT ) Then
+	$SMOVED = FileFindFirstFile ( $SOLDROOT & "\*.*" )
+	If $SMOVED <> - 1 Then
+		While 1
+			$SPROFNAME = FileFindNextFile ( $SMOVED )
+			If @error Then ExitLoop
+			If StringInStr ( FileGetAttrib ( $SOLDROOT & "\" & $SPROFNAME ) , "D" ) Then
+				If Not FileExists ( @ScriptDir & "\Profile\" & $SPROFNAME ) Then
+					DirMove ( $SOLDROOT & "\" & $SPROFNAME , @ScriptDir & "\Profile\" & $SPROFNAME , 1 )
+					_LOG ( "migrated profile: " & $SPROFNAME )
+				EndIf
+			EndIf
+		WEnd
+		FileClose ( $SMOVED )
+	EndIf
+EndIf
+EndIf
 ; E8: named profiles. ActiveProfile wins over UserDataDir, so one installation can keep
 ; several browsers or several people apart under App\Profiles\<name>.
 Local $SACTIVEPROFILE = IniRead ( $INIFILE , "Settings" , "ActiveProfile" , "" )
