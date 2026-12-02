@@ -49,6 +49,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MYBROWSER_LAUNCH_TEST: '1'
         run: ./build/smoke.ps1 -Deep
+        env:
+          # The install probe downloads 200 MB and runs the real update path end to end.
+          # It is the only check that exercises INSTALLCHROME, and it would have caught
+          # the $ISBRAVEZIP read on the first run.
+          MYBROWSER_INSTALL_PROBE: '1'
 
       - uses: actions/upload-artifact@v4
         id: upload
