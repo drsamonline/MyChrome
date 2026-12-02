@@ -13,6 +13,19 @@ How to read the columns:
 
 ---
 
+## Verified end to end
+
+The full install path — lookup, download, unpack, detect, stage, swap — runs on every
+deep build against the real Chrome for Testing feed. Last run:
+
+```
+install: pass 1 chain closed
+install: detection pass 2 done, staging
+unpacked 158.0.8127.91 ok
+install: staged, applying the swap
+atomic swap applied
+```
+
 ## Status board
 
 **Progress: 67 of 75 done (89%), 5 partial, 3 open.** Updated for 3.9.41.
@@ -242,6 +255,7 @@ How to read the columns:
 | 3.9.99 | 2026-12-01 | Portable folders; shared install variables declared. |
 | 3.9.100 | 2026-12-01 | Diagnostic checkpoints name the failing statement. |
 | 3.9.101 | 2026-12-03 | Branch flags declared; the install-path crash. |
+| 3.9.102 | 2026-12-03 | Install verified in CI; checkpoints removed. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
 | 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.88 | 2026-12-01 | About button, sponsor link. |
@@ -258,6 +272,7 @@ How to read the columns:
 | 3.9.99 | 2026-12-01 | Portable folders; shared install variables declared. |
 | 3.9.100 | 2026-12-01 | Diagnostic checkpoints name the failing statement. |
 | 3.9.101 | 2026-12-03 | Branch flags declared; the install-path crash. |
+| 3.9.102 | 2026-12-03 | Install verified in CI; checkpoints removed. |
 
 
 ### End-to-end launch is tested

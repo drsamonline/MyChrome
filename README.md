@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.101_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.101.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.101_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.102_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.102.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.102_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.101_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.102_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,24 +119,20 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.101
+## What's new in 3.9.102
 
-**The line that killed every Chrome install.**
+- **The install path is verified end to end on every deep build.** The CI probe downloads
+  the real Chrome for Testing package, unpacks it, detects the layout, stages it and applies
+  the swap — the whole path that had never once completed.
 
-`$ISBRAVEZIP` is read in the second detection pass for **every** browser:
+  ```
+  unpacked 158.0.8127.91 ok
+  install: staged, applying the swap
+  atomic swap applied
+  ```
 
-```autoit
-If $ISEDGE = 1 Then
-...
-ElseIf $ISBRAVEZIP = 1 Then     ← read here, for Chrome too
-```
-
-It was only ever **assigned** inside the Brave branch. For a Chrome install that line
-reached the variable before anything had created it, which AutoIt reports as
-*"Variable used without being declared"* — the dialog in every screenshot.
-
-Declared now, along with every other branch flag that survives into a shared chain, and the
-five variables the audit found in the same shape.
+- **The diagnostic checkpoints are gone.** 153 log lines existed only to find the crash;
+  the crash is fixed and the log is readable again.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -227,7 +223,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.101_source.7z`.
+`MyBrowser_v3.9.102_source.7z`.
 
 ## Lineage
 

@@ -2,7 +2,7 @@
 #include "include\udf.au3"
 
 Global $WINVERSION = _WINAPI_GETVERSION ( )
-Global Const $APPVERSION = "3.9.101"
+Global Const $APPVERSION = "3.9.102"
 Global $APPNAME = StringRegExpReplace ( @ScriptName , "\.[^.]*$" , "" )
 Global $INIFILE = @ScriptDir & "\" & $APPNAME & ".ini"
 ; The interface is English only. The Language key is still written so an older ini
@@ -5374,77 +5374,45 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		Return SetError ( 1 , 0 , 0 )
 	EndIf
 	_LOG ( "install: pass 1 chain closed" )
-	_LOG ( "ckpt 5371" )
 	If $ISEDGE = 1 Then
-		_LOG ( "ckpt 5372" )
 		$LATEST = ""
-		_LOG ( "ckpt 5373" )
 		$SEARCH = FileFindFirstFile ( $TEMPDIR & "\Chrome-bin\" & "/*.*" )
-		_LOG ( "ckpt 5374" )
 		While 1
-			_LOG ( "ckpt 5375" )
 			$FILE = FileFindNextFile ( $SEARCH )
-			_LOG ( "ckpt 5376" )
 			If @error Then ExitLoop
-			_LOG ( "ckpt 5377" )
 			If $FILE = "." Or $FILE = ".." Then ContinueLoop
-			_LOG ( "ckpt 5378" )
 			If StringInStr ( FileGetAttrib ( $TEMPDIR & "\Chrome-bin\" & "/" & $FILE ) , "D" ) And StringRegExp ( $FILE , "^\d+(\.\d+)*$" ) Then
-				_LOG ( "ckpt 5379" )
 				$LATEST = $FILE
-				_LOG ( "ckpt 5380" )
 				ExitLoop
 			EndIf
 		WEnd
-		_LOG ( "ckpt 5383" )
 		FileClose ( $SEARCH )
-		_LOG ( "ckpt 5384" )
 		If $LATEST = "" Then
-			_LOG ( "ckpt 5385" )
 			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "The program is not compatible, please manually decompress and install!" )  )
-			_LOG ( "ckpt 5386" )
 			DirRemove ( $TEMPDIR , 1 )
-			_LOG ( "ckpt 5387" )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
-		_LOG ( "ckpt 5389" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Edge" )
-		_LOG ( "ckpt 5390" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Edge" )
-		_LOG ( "ckpt 5391" )
 		If $CHANNEL = "Stable" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Canary" Then
-			_LOG ( "ckpt 5392" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , $CHANNEL )
 		Else
-			_LOG ( "ckpt 5394" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , "Stable" )
-			_LOG ( "ckpt 5395" )
 			IniWrite ( $INIFILE , "Settings" , "Channel" , "Stable" )
 		EndIf
-		_LOG ( "ckpt 5397" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-		_LOG ( "ckpt 5398" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
-		_LOG ( "ckpt 5399" )
 		$CHROMEEXE = "msedge.exe"
-		_LOG ( "ckpt 5400" )
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\msedge.exe" )
-		_LOG ( "ckpt 5401" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		_LOG ( "ckpt 5402" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		_LOG ( "ckpt 5403" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		_LOG ( "ckpt 5404" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		_LOG ( "ckpt 5405" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISBRAVEZIP = 1 Then
 		; Brave ships a ZIP with brave.exe at the root. Same shape of bug as Chrome:
 		; pass 1 found it, pass 2 had no branch and fell through to "not compatible".
-		_LOG ( "ckpt 5409" )
 		$LATEST = FileGetVersion ( $TEMPDIR & "\brave.exe" )
-		_LOG ( "ckpt 5410" )
 		If $LATEST = "" Then $LATEST = $LATESTCHROMEVER
 	ElseIf $ISCHROME = 1 Or $ISCHROMIUM = 1 Then
 		; Chrome for Testing and Chromium snapshots. The first pass already found the
@@ -5453,266 +5421,145 @@ Func INSTALLCHROME ( $CHROMEINSTALLER = "" )
 		; Do not read the version off the extracted executable: it is a freshly written
 		; 200 MB file and antivirus scans it on first access, which blocked for minutes.
 		; The feed already said which version this is; the post-apply check confirms it.
-		_LOG ( "ckpt 5418" )
 		$LATEST = $LATESTCHROMEVER
 	ElseIf $ISFIREFOX = 1 Then
-		_LOG ( "ckpt 5420" )
 		$LATEST = FileGetVersion ( $TEMPDIR & "\core\firefox.exe" )
-		_LOG ( "ckpt 5421" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Firefox" )
-		_LOG ( "ckpt 5422" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Firefox" )
-		_LOG ( "ckpt 5423" )
 		If $CHANNEL = "Release" Or $CHANNEL = "Esr" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Nightly" Then
-			_LOG ( "ckpt 5424" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Release|Esr|Beta|Dev|Nightly" , $CHANNEL )
 		Else
-			_LOG ( "ckpt 5426" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "|Release|Esr|Beta|Dev|Nightly" , "Release" )
-			_LOG ( "ckpt 5427" )
 			IniWrite ( $INIFILE , "Settings" , "Channel" , "Release" )
 		EndIf
-		_LOG ( "ckpt 5429" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
-		_LOG ( "ckpt 5430" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-		_LOG ( "ckpt 5431" )
 		$CHROMEEXE = "firefox.exe"
-		_LOG ( "ckpt 5432" )
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\firefox.exe" )
-		_LOG ( "ckpt 5433" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "" )
-		_LOG ( "ckpt 5434" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "" )
-		_LOG ( "ckpt 5435" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
-		_LOG ( "ckpt 5436" )
 		IniWrite ( $INIFILE , "Settings" , "GreenChromeAuto" , 0 )
-		_LOG ( "ckpt 5437" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		_LOG ( "ckpt 5438" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		_LOG ( "ckpt 5439" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISCENT = 1 Then
-		_LOG ( "ckpt 5441" )
 		$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" )
-		_LOG ( "ckpt 5442" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Cent" )
-		_LOG ( "ckpt 5443" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Cent" )
-		_LOG ( "ckpt 5444" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "" )
-		_LOG ( "ckpt 5445" )
 		IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-		_LOG ( "ckpt 5446" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
-		_LOG ( "ckpt 5447" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_DISABLE )
-		_LOG ( "ckpt 5448" )
 		$CHROMEEXE = "chrome.exe"
-		_LOG ( "ckpt 5449" )
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
-		_LOG ( "ckpt 5450" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "" )
-		_LOG ( "ckpt 5451" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "" )
-		_LOG ( "ckpt 5452" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
-		_LOG ( "ckpt 5453" )
 		IniWrite ( $INIFILE , "Settings" , "GreenChromeAuto" , 0 )
-		_LOG ( "ckpt 5454" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		_LOG ( "ckpt 5455" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		_LOG ( "ckpt 5456" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISCENTPRO = 1 Then
-		_LOG ( "ckpt 5458" )
 		$LATEST = FileGetVersion ( $TEMPDIR & "\chrome.exe" )
-		_LOG ( "ckpt 5459" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Cent" )
-		_LOG ( "ckpt 5460" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Cent" )
-		_LOG ( "ckpt 5461" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "" )
-		_LOG ( "ckpt 5462" )
 		IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-		_LOG ( "ckpt 5463" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
-		_LOG ( "ckpt 5464" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_DISABLE )
-		_LOG ( "ckpt 5465" )
 		$CHROMEEXE = "chrome.exe"
-		_LOG ( "ckpt 5466" )
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
-		_LOG ( "ckpt 5467" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "" )
-		_LOG ( "ckpt 5468" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "" )
-		_LOG ( "ckpt 5469" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $GCAUTOSET , $GUI_UNCHECKED )
-		_LOG ( "ckpt 5470" )
 		IniWrite ( $INIFILE , "Settings" , "GreenChromeAuto" , 0 )
-		_LOG ( "ckpt 5471" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		_LOG ( "ckpt 5472" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		_LOG ( "ckpt 5473" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	ElseIf $ISVIVALDI = 1 Then
-		_LOG ( "ckpt 5475" )
 		$LATEST = FileGetVersion ( $TEMPDIR & "\Vivaldi-bin\vivaldi.exe" )
-		_LOG ( "ckpt 5476" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Vivaldi" )
-		_LOG ( "ckpt 5477" )
 		IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Vivaldi" )
-		_LOG ( "ckpt 5478" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHANNEL , "" )
-		_LOG ( "ckpt 5479" )
 		IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-		_LOG ( "ckpt 5480" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
-		_LOG ( "ckpt 5481" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_DISABLE )
-		_LOG ( "ckpt 5482" )
 		$CHROMEEXE = "vivaldi.exe"
-		_LOG ( "ckpt 5483" )
 		IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\vivaldi.exe" )
-		_LOG ( "ckpt 5484" )
 		IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		_LOG ( "ckpt 5485" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-		_LOG ( "ckpt 5486" )
 		$CHROMEPATH = ".\App\" & $CHROMEEXE
-		_LOG ( "ckpt 5487" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-		_LOG ( "ckpt 5488" )
 		If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 	Else
-		_LOG ( "ckpt 5490" )
 		If FileExists ( $TEMPDIR & "\Chrome-bin\chrome.exe" ) Then
-			_LOG ( "ckpt 5491" )
 			$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" )
-			_LOG ( "ckpt 5492" )
 			$COMPANY = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" , "CompanyName" )
-			_LOG ( "ckpt 5493" )
 			$DESCRIPTION = FileGetVersion ( $TEMPDIR & "\Chrome-bin\chrome.exe" , "FileDescription" )
-			_LOG ( "ckpt 5494" )
 			If StringInStr ( $COMPANY , "Google" , 2 ) Or StringInStr ( $DESCRIPTION , "Google" , 2 ) Then
-				_LOG ( "ckpt 5495" )
 				$ISCHROME = 1
-				_LOG ( "ckpt 5496" )
 				GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Chrome" )
-				_LOG ( "ckpt 5497" )
 				IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Chrome" )
-				_LOG ( "ckpt 5498" )
 				GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
-				_LOG ( "ckpt 5499" )
 				If $CHANNEL = "Stable" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Canary" Then
-					_LOG ( "ckpt 5500" )
 					GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , $CHANNEL )
 				Else
-					_LOG ( "ckpt 5502" )
 					GUICtrlSetData ( $HCHANNEL , "|Stable|Beta|Dev|Canary" , "Stable" )
-					_LOG ( "ckpt 5503" )
 					IniWrite ( $INIFILE , "Settings" , "Channel" , "Stable" )
 				EndIf
 			ElseIf StringInStr ( $COMPANY , "Chromium" , 2 ) Or StringInStr ( $DESCRIPTION , "Chromium" , 2 ) Then
-				_LOG ( "ckpt 5506" )
 				$ISCHROMIUM = 1
-				_LOG ( "ckpt 5507" )
 				GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Chromium" )
-				_LOG ( "ckpt 5508" )
 				IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Chromium" )
-				_LOG ( "ckpt 5509" )
 				GUICtrlSetData ( $HCHANNEL , "" )
-				_LOG ( "ckpt 5510" )
 				IniWrite ( $INIFILE , "Settings" , "Channel" , "" )
-				_LOG ( "ckpt 5511" )
 				GUICtrlSetState ( $HCHANNEL , $GUI_DISABLE )
 			EndIf
-			_LOG ( "ckpt 5513" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-			_LOG ( "ckpt 5514" )
 			$CHROMEEXE = "chrome.exe"
-			_LOG ( "ckpt 5515" )
 			$CHROMEPATH = ".\App\" & $CHROMEEXE
-			_LOG ( "ckpt 5516" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-			_LOG ( "ckpt 5517" )
 			IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\chrome.exe" )
-			_LOG ( "ckpt 5518" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-			_LOG ( "ckpt 5519" )
 			IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-			_LOG ( "ckpt 5520" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCESYS & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 		ElseIf FileExists ( $TEMPDIR & "\Chrome-bin\brave.exe" ) Then
-			_LOG ( "ckpt 5522" )
 			$LATEST = FileGetVersion ( $TEMPDIR & "\Chrome-bin\brave.exe" )
-			_LOG ( "ckpt 5523" )
 			$ISBRAVE = 1
-			_LOG ( "ckpt 5524" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HBROWSERTYPE , "|Chrome|Chromium|Edge|Brave|Firefox|Vivaldi|Cent|Supermium|Cromite" , "Brave" )
-			_LOG ( "ckpt 5525" )
 			IniWrite ( $INIFILE , "Settings" , "BrowserType" , "Brave" )
-			_LOG ( "ckpt 5526" )
 			If $CHANNEL = "Release" Or $CHANNEL = "Beta" Or $CHANNEL = "Dev" Or $CHANNEL = "Nightly" Then
-				_LOG ( "ckpt 5527" )
 				GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , $CHANNEL )
 			Else
-				_LOG ( "ckpt 5529" )
 				GUICtrlSetData ( $HCHANNEL , "|Release|Beta|Dev|Nightly" , "Release" )
-				_LOG ( "ckpt 5530" )
 				IniWrite ( $INIFILE , "Settings" , "Channel" , "Release" )
 			EndIf
-			_LOG ( "ckpt 5532" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HX86 , $GUI_ENABLE )
-			_LOG ( "ckpt 5533" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetState ( $HCHANNEL , $GUI_ENABLE )
-			_LOG ( "ckpt 5534" )
 			$CHROMEEXE = "brave.exe"
-			_LOG ( "ckpt 5535" )
 			IniWrite ( $INIFILE , "Settings" , "ChromePath" , ".\App\brave.exe" )
-			_LOG ( "ckpt 5536" )
 			IniWrite ( $INIFILE , "Settings" , "Params" , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-			_LOG ( "ckpt 5537" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HPARAMS , "--with-greenchrome --disable-features=RendererCodeIntegrity --test-type --no-first-run --no-default-browser-check" )
-			_LOG ( "ckpt 5538" )
 			$CHROMEPATH = ".\App\" & $CHROMEEXE
-			_LOG ( "ckpt 5539" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMEPATH , $CHROMEPATH )
-			_LOG ( "ckpt 5540" )
 			If IsHWnd ( $HSETTINGS ) Then GUICtrlSetData ( $HCHROMESOURCE , "|" & $GUANFANG & "|" & $LANGCHROMESOURCEINSTALLER , $CHROMESOURCE )
 		Else
-			_LOG ( "ckpt 5542" )
 			_INSTALLFAIL ( LANG ( "Update" , "NotAdapted" , "The program is not compatible, please manually decompress and install!" )  )
-			_LOG ( "ckpt 5543" )
 			DirRemove ( $TEMPDIR , 1 )
-			_LOG ( "ckpt 5544" )
 			Return SetError ( 1 , 0 , 0 )
 		EndIf
 	EndIf
-	_LOG ( "ckpt 5547" )
 	If Not $LATEST Then
-		_LOG ( "ckpt 5548" )
 		$SEARCH = FileFindFirstFile ( "*.*" )
-		_LOG ( "ckpt 5549" )
 		While 1
-			_LOG ( "ckpt 5550" )
 			$FILE = FileFindNextFile ( $SEARCH )
-			_LOG ( "ckpt 5551" )
 			If @error Then ExitLoop
-			_LOG ( "ckpt 5552" )
 			If StringRegExp ( $FILE , "^[\d\.]+\.[\d\.]+$" ) Then
-				_LOG ( "ckpt 5553" )
 				$LATEST = $FILE
-				_LOG ( "ckpt 5554" )
 				ExitLoop
 			EndIf
 		WEnd
-		_LOG ( "ckpt 5557" )
 		FileClose ( $SEARCH )
 	EndIf
 	_LOG ( "install: detection pass 2 done, staging" )
