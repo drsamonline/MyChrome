@@ -256,6 +256,7 @@ atomic swap applied
 | 3.9.100 | 2026-12-01 | Diagnostic checkpoints name the failing statement. |
 | 3.9.101 | 2026-12-03 | Branch flags declared; the install-path crash. |
 | 3.9.102 | 2026-12-03 | Install verified in CI; checkpoints removed. |
+| 3.9.103 | 2026-12-03 | Old profile folders migrate to Profile\. |
 | 3.9.86 | 2026-12-01 | English only; About window. |
 | 3.9.87 | 2026-12-01 | No Chinese left in any file. |
 | 3.9.88 | 2026-12-01 | About button, sponsor link. |
@@ -273,6 +274,7 @@ atomic swap applied
 | 3.9.100 | 2026-12-01 | Diagnostic checkpoints name the failing statement. |
 | 3.9.101 | 2026-12-03 | Branch flags declared; the install-path crash. |
 | 3.9.102 | 2026-12-03 | Install verified in CI; checkpoints removed. |
+| 3.9.103 | 2026-12-03 | Old profile folders migrate to Profile\. |
 
 
 ### End-to-end launch is tested

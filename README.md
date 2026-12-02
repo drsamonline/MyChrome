@@ -48,9 +48,9 @@ Full policy, including what a signature does and does not prove:
 
 | Build | File in the release | Notes |
 | --- | --- | --- |
-| **x64** (recommended) | `MyBrowser_v3.9.102_x64.7z` | Windows 10 / 11, 64-bit |
-| x86 | `MyBrowser_v3.9.102.7z` | 32-bit systems |
-| Source | `MyBrowser_v3.9.102_source.7z` | source, resources, build scripts |
+| **x64** (recommended) | `MyBrowser_v3.9.103_x64.7z` | Windows 10 / 11, 64-bit |
+| x86 | `MyBrowser_v3.9.103.7z` | 32-bit systems |
+| Source | `MyBrowser_v3.9.103_source.7z` | source, resources, build scripts |
 | Checksums | `SHA256SUMS.txt` | verify with `certutil -hashfile <file> SHA256` |
 
 File names carry the version, so the release page is the stable link. Unzip, run
@@ -60,7 +60,7 @@ warn on first run.
 Verify a download before running it — one command, both checks:
 
 ```powershell
-./build/verify-release.ps1 -Path .\MyBrowser_v3.9.102_x64.7z
+./build/verify-release.ps1 -Path .\MyBrowser_v3.9.103_x64.7z
 ```
 
 It compares the file's SHA256 with the published manifest and asks the GitHub CLI to
@@ -119,20 +119,12 @@ archives are already confirmed.
 - ~1.5 GB free disk space per browser while updating
 - No runtime, no .NET, no Visual C++ redistributable — the executable is self-contained
 
-## What's new in 3.9.102
+## What's new in 3.9.103
 
-- **The install path is verified end to end on every deep build.** The CI probe downloads
-  the real Chrome for Testing package, unpacks it, detects the layout, stages it and applies
-  the swap — the whole path that had never once completed.
-
-  ```
-  unpacked 158.0.8127.91 ok
-  install: staged, applying the swap
-  atomic swap applied
-  ```
-
-- **The diagnostic checkpoints are gone.** 153 log lines existed only to find the crash;
-  the crash is fixed and the log is readable again.
+- **An existing profile is moved to the portable layout.** If you upgraded from a build that
+  kept its data in `App\Profiles\`, the setting is remapped to `Profile\` and each profile
+  folder is moved across once. Nothing is lost, and the app still writes nothing outside its
+  own folder.
 
 Full history: [releases](https://github.com/drsamonline/MyChrome/releases) ·
 [CHANGELOG.md](CHANGELOG.md)
@@ -223,7 +215,7 @@ A donation buys no feature and no priority support — see [TERMS.md](TERMS.md).
 
 GPL-3.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The complete corresponding
 source for every release is in this repository and attached to each release as
-`MyBrowser_v3.9.102_source.7z`.
+`MyBrowser_v3.9.103_source.7z`.
 
 ## Lineage
 
