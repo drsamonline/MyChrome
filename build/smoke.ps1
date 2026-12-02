@@ -589,7 +589,11 @@ Check 'No variable is read before it can exist' {
         $script = @'
 import re, sys
 files = ["src/MyBrowser.au3", "src/include/udf.au3", "src/include/helpers.au3"]
-g = set()
+g = set("cmdfile cmdlineraw scriptdir scriptname scriptfullpath workingdir computername username"
+        " userprofile appdata localappdata temp windir programfiles programfiles86 commonfilesdir"
+        " osversion osarch oslang oshome osbuild desktopwidth desktopheight crlf lf cr tab"
+        " year mon mday hour min sec msec yday wday error extended autoitversion autoitx64"
+        " numparams scriptline logonname logondomain kblayout ipaddress1 ipaddress2 ipaddress3 ipaddress4".split())
 texts = {}
 for f in files:
     texts[f] = open(f, encoding="utf-8", errors="surrogateescape").read().replace("\r\n", "\n").split("\n")
@@ -622,7 +626,7 @@ for f, ls in texts.items():
         p = {v.lower() for v in re.findall(r"\$(\w+)", m.group(2))}
         d = set()
         for j in range(s, e):
-            mm = re.match(r"^Local\s+(.*)$", ls[j].strip())
+            mm = re.match(r"^(?:Local|Static|Local Const)\s+(.*)$", ls[j].strip())
             if mm:
                 for part in re.split(r",(?![^()]*[\]\)])", mm.group(1)):
                     x = re.match(r"\s*\$(\w+)", part)
