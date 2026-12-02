@@ -600,6 +600,16 @@ for f, ls in texts.items():
             for part in re.split(r",(?![^()]*[\]\)])", m.group(2)):
                 mm = re.match(r"\s*\$(\w+)", part)
                 if mm: g.add(mm.group(1).lower())
+# a name assigned at file scope, outside any function, exists before every call
+for f, ls in texts.items():
+    inside = False
+    for l in ls:
+        st = l.strip()
+        if re.match(r"^Func\s+\w+", st): inside = True
+        elif st.startswith("EndFunc"): inside = False
+        elif not inside:
+            for m2 in re.finditer(r"\$(\w+)\s*=(?!=)", st):
+                g.add(m2.group(1).lower())
 bad = 0
 for f, ls in texts.items():
     i = 0
