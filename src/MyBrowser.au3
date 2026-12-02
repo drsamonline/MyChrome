@@ -326,7 +326,6 @@ If FileExists ( $SOLDROOT ) Then
 		FileClose ( $SMOVED )
 	EndIf
 EndIf
-EndIf
 ; E8: named profiles. ActiveProfile wins over UserDataDir, so one installation can keep
 ; several browsers or several people apart under App\Profiles\<name>.
 Local $SACTIVEPROFILE = IniRead ( $INIFILE , "Settings" , "ActiveProfile" , "" )
