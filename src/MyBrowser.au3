@@ -30,6 +30,12 @@ Global $SPROXY = "" , $TEMPDIR = "" , $TIPS = "" , $VAR = "" , $VIVALDIFILEVERSI
 
 Global $PORTABLELIST [ 3 ] = [ "Profile" , "Data" , "Temp" ]
 Global $PORTABLEI = 0 , $PORTABLENAME = ""
+; Read in a branch before any assignment would have created them, which raises
+; "Variable used without being declared". $ISBRAVEZIP was exactly that bug and is
+; declared with the other shared install names above.
+Global $EDGEVERSION = "" , $HWND_BROWSER = 0
+Global $MOUSE2SWITCHTAB3 = 0 , $MOUSECLICK2CLOSETAB3 = 0 , $RIGHTCLICK2CLOSETAB3 = 0
+
 Global $LANGUAGE = "en-US"
 Global $LANGFILE = LANGCHECK ( )
 Global $PROXYTYPE , $PROXYSEVER , $PROXYPORT
