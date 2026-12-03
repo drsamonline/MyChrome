@@ -2,6 +2,12 @@
 
 # MyBrowser
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="MyChrome — Portable browser launcher for Windows. Downloads a browser, unpacks it beside the executable and runs it with its own profile. No installer, no registry, no admin rights — delete the folder to uninstall." width="100%">
+</p>
+<!-- visual:end -->
+
 **Portable browser launcher for Windows.** Downloads a browser, unpacks it beside the
 executable and runs it with its own profile. No installer, no registry, no admin rights —
 delete the folder to uninstall.
@@ -102,7 +108,6 @@ from the vendor's own feed and installs the build itself.
 | **Yandex Browser** | Chromium | ❌ No portable build | Installer only |
 | **Naver Whale** | Chromium | ❌ No portable build | Installer only |
 | **Pale Moon / Basilisk** | Goanna | ❌ Not supported | Own packaging, not Chromium or Firefox shaped |
-
 
 **Lookup + unpack verified** means CI resolves the current build, downloads the real package and unpacks it to the path the launcher expects. The folder swap and the browser launch on a real machine are not exercised.
 Legend: ✅ wired and checked against the live feed · ⚠️ wired, source could not be verified
